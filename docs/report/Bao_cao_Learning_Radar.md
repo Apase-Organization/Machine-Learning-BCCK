@@ -180,7 +180,7 @@ SUY LUẬN(x, rừng, τ):
 
 Cây đơn dùng cùng `TẠO NÚT` trên toàn bộ Train, không bootstrap và xét toàn bộ đặc trưng trong cấu hình cây đối chiếu. Với mỗi cấu hình rừng, bước chọn `τ` thực hiện trên dự báo Validation, bên ngoài thuật toán xây cây.
 
-**Đối chiếu triển khai:** [`multitask_tree.py`](../evidence/TV2/multitask_tree.py) · [`run_tv2.py`](../evidence/TV2/run_tv2.py) · [`optimize_tv2.py`](../evidence/TV2/optimize_tv2.py).
+**Đối chiếu triển khai:** [`multitask_tree.py`](../../src/multitask_tree.py) · [`run_tv2.py`](../../src/run_tv2.py) · [`optimize_tv2.py`](../../src/optimize_tv2.py).
 
 # CHƯƠNG 4. THỰC NGHIỆM VÀ ĐÁNH GIÁ
 
@@ -206,7 +206,7 @@ Chia theo đợt thay vì trộn ngẫu nhiên để đánh giá trên một đ�
 | Cây quyết định đa nhiệm | Một cây với tiêu chí chia kết hợp hai nhiệm vụ; làm mốc so sánh với rừng. |
 | RF đa nhiệm v2 – F1 | 60 cây, độ sâu tối đa 4, ít nhất 10 mẫu/lá, xét 3 đặc trưng/nút; trọng số phân loại và hồi quy đều 0,5; không dùng trọng số lớp. Ngưỡng cảnh báo chọn trên Validation là 0,1899. |
 
-So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng đặc trưng thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Báo cáo TV1 ghi Python 3.13.12. [Metadata lượt chạy TV2 cơ sở](../evidence/TV2/run_metadata.json) ghi Python 3.12.14 trên Linux x86_64; phiên bản thư viện được lưu trong [`requirements.txt`](../evidence/TV2/requirements.txt). [Metadata tối ưu v2](../evidence/TV2/optimization_round2_metadata.json) ghi nhận 171 cấu hình được khảo sát và seed 42 cho cấu hình chính. Chưa có thông tin CPU và RAM của lượt chạy gốc.
+So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng đặc trưng thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Báo cáo TV1 ghi Python 3.13.12. [Metadata lượt chạy TV2 cơ sở](../../evidence/TV2/metadata/run_metadata.json) ghi Python 3.12.14 trên Linux x86_64; phiên bản thư viện được lưu trong [`requirements.txt`](../../requirements.txt). [Metadata tối ưu v2](../../evidence/TV2/metadata/optimization_round2_metadata.json) ghi nhận 171 cấu hình được khảo sát và seed 42 cho cấu hình chính. Chưa có thông tin CPU và RAM của lượt chạy gốc.
 
 ## 4.3. Phương pháp đánh giá
 
@@ -245,7 +245,7 @@ So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ d
 
 **So với các cấu hình khác.** RF v3 cơ sở dùng sáu đặc trưng đạt F1 0,377 và MAE 8,93. Bản v3 mở rộng chọn theo AP đạt AP 0,334, F1 0,382 và MAE 8,99. Bản mở rộng vừa đổi bộ đầu vào vừa dùng tiêu chí chọn cấu hình khác, nên không thể quy phần chênh lệch chỉ cho `pre_course_clicks`.
 
-**Độ ổn định theo seed.** Qua năm seed (`0`, `1`, `2`, `42`, `100`), RF v2 với ngưỡng chọn trực tiếp trên Validation đạt F1 Test **0,376 ± 0,005** và MAE **8,95 ± 0,05** (trung bình ± độ lệch chuẩn theo [CSV đã lưu](../evidence/TV2/multiseed_round2_results.csv)). Đây là độ dao động theo seed trên cùng một đợt Test, không phải khoảng tin cậy hay bằng chứng tổng quát hóa sang đợt khác.
+**Độ ổn định theo seed.** Qua năm seed (`0`, `1`, `2`, `42`, `100`), RF v2 với ngưỡng chọn trực tiếp trên Validation đạt F1 Test **0,376 ± 0,005** và MAE **8,95 ± 0,05** (trung bình ± độ lệch chuẩn theo [CSV đã lưu](../../evidence/TV2/diagnostics/multiseed_round2_results.csv)). Đây là độ dao động theo seed trên cùng một đợt Test, không phải khoảng tin cậy hay bằng chứng tổng quát hóa sang đợt khác.
 
 ## 4.6. Thảo luận
 
@@ -275,18 +275,18 @@ Mục tiêu tạo được hai đầu ra từ một mô hình đã đạt. Lợi
 
 ## A. Mã nguồn và hướng dẫn chạy lại
 
-Từ `ML_BCCK/`, cài thư viện bằng `python -m pip install -r evidence/TV2/requirements.txt`. Nếu cần tạo lại dữ liệu đầu vào, chạy `evidence/TV1/Thanh_vien_1.ipynb` với thư mục làm việc `evidence/TV1/`. Notebook đọc thư mục `ML_BCCK/data/oulad/` hoặc `oulad.zip` đặt cạnh notebook. Sau đó, từ `ML_BCCK/`, chạy lần lượt:
+Từ `ML_BCCK/`, cài thư viện bằng `python -m pip install -r requirements.txt`. Nếu cần tạo lại dữ liệu đầu vào, chạy `src/notebooks/Thanh_vien_1.ipynb` với thư mục làm việc `src/notebooks/`. Notebook đọc thư mục `ML_BCCK/data/oulad/` hoặc `oulad.zip` đặt cạnh notebook. Sau đó, từ `ML_BCCK/`, chạy lần lượt:
 
 ```bash
-python evidence/TV2/run_tv2.py
-python evidence/TV2/optimize_tv2.py
-python evidence/TV2/optimize_round3.py
-python evidence/TV2/generate_charts.py
+python src/run_tv2.py
+python src/optimize_tv2.py
+python src/optimize_round3.py
+python src/generate_charts.py
 ```
 
 Các script ghi đè kết quả đã lưu. Nếu chỉ cần đối chiếu báo cáo, dùng CSV hiện có, không cần chạy lại.
 
-- **Mã nguồn và README:** [`multitask_tree.py`](../evidence/TV2/multitask_tree.py), [`run_tv2.py`](../evidence/TV2/run_tv2.py), [`optimize_tv2.py`](../evidence/TV2/optimize_tv2.py), [`optimize_round3.py`](../evidence/TV2/optimize_round3.py) và [README của Learning Radar](../README.md#chạy-lại). Chưa xác nhận URL GitHub riêng của Learning Radar.
+- **Mã nguồn và README:** [`multitask_tree.py`](../../src/multitask_tree.py), [`run_tv2.py`](../../src/run_tv2.py), [`optimize_tv2.py`](../../src/optimize_tv2.py), [`optimize_round3.py`](../../src/optimize_round3.py) và [README của Learning Radar](../../README.md#chạy-lại). Chưa xác nhận URL GitHub riêng của Learning Radar.
 ## B. Kết quả thực nghiệm bổ sung
 
-- **Bảng kết quả gốc:** [`metrics_summary.csv`](../evidence/TV2/metrics_summary.csv), [`optimization_comparison.csv`](../evidence/TV2/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../evidence/TV2/optimization_round3_comparison.csv), [`error_analysis.csv`](../evidence/TV2/error_analysis.csv) và [báo cáo TV1](TV1/Report_ThanhVien1.md).
+- **Bảng kết quả gốc:** [`metrics_summary.csv`](../../evidence/TV2/metrics/metrics_summary.csv), [`optimization_comparison.csv`](../../evidence/TV2/metrics/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../../evidence/TV2/metrics/optimization_round3_comparison.csv), [`error_analysis.csv`](../../evidence/TV2/diagnostics/error_analysis.csv) và [báo cáo TV1](TV1/Report_ThanhVien1.md).

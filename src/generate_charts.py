@@ -22,10 +22,10 @@ from sklearn.metrics import (
     roc_curve,
 )
 
-BASE = Path(__file__).resolve().parents[2]
+BASE = Path(__file__).resolve().parents[1]
 TV1 = BASE / "evidence" / "TV1"
 TV2 = BASE / "evidence" / "TV2"
-OUT = BASE / "report" / "TV2" / "charts"
+OUT = BASE / "docs" / "report" / "TV2" / "charts"
 OUT.mkdir(parents=True, exist_ok=True)
 
 # Consistent publication palette & style
@@ -166,7 +166,7 @@ def make_svg_pipeline() -> None:
 
 
 def make_data_overview() -> None:
-    fl = pd.read_csv(TV1 / "features_labels.csv")
+    fl = pd.read_csv(BASE / "data" / "processed" / "features_labels.csv")
     splits = ["Train", "Validation", "Test"]
     labels = ["Train\n(2013J)", "Validation\n(2014B)", "Test\n(2014J)"]
 
@@ -210,9 +210,9 @@ def make_data_overview() -> None:
 
 
 def make_overfitting_depth_curve() -> None:
-    t1 = pd.read_csv(TV2 / "tuning_results.csv")
+    t1 = pd.read_csv(TV2 / "tuning" / "tuning_results.csv")
     dt = t1.query("model_family == 'DT_multitask' and w_clf == 0.5").sort_values("max_depth")
-    r2 = pd.read_csv(TV2 / "tuning_round2_results.csv")
+    r2 = pd.read_csv(TV2 / "tuning" / "tuning_round2_results.csv")
     # Aggregate RF across configs by max_depth (mean)
     rf_t1 = t1.query("model_family == 'RF_multitask'").groupby("max_depth")[["train_f1", "oob_f1", "val_f1", "train_mae", "oob_mae", "val_mae", "train_r2", "val_r2"]].mean().reset_index()
     rf_r2 = r2.loc[r2["class_weight"].isna() & (r2["w_clf"] == 0.5) & (r2["min_samples_leaf"] == 10)].groupby("max_depth")[["oob_f1", "val_f1", "oob_mae", "val_mae", "val_r2"]].mean().reset_index()
@@ -251,7 +251,7 @@ def make_overfitting_depth_curve() -> None:
 
 
 def make_tuning_landscape_r2() -> None:
-    r2 = pd.read_csv(TV2 / "tuning_round2_results.csv")
+    r2 = pd.read_csv(TV2 / "tuning" / "tuning_round2_results.csv")
     sub = r2.loc[r2["class_weight"].isna() & (r2["w_clf"] == 0.5)].copy()
 
     piv_pr = sub.pivot_table(index="max_depth", columns="min_samples_leaf", values="val_pr_auc", aggfunc="mean")
@@ -293,8 +293,8 @@ def make_tuning_landscape_r2() -> None:
 
 
 def make_optimization_journey() -> None:
-    ms = pd.read_csv(TV2 / "metrics_summary.csv")
-    c3 = pd.read_csv(TV2 / "optimization_round3_comparison.csv")
+    ms = pd.read_csv(TV2 / "metrics" / "metrics_summary.csv")
+    c3 = pd.read_csv(TV2 / "metrics" / "optimization_round3_comparison.csv")
 
     rows = [
         ("Dummy\nbaseline", ms.query("model=='Dummy_baseline' and split=='Validation'").iloc[0]["f1"],
@@ -350,9 +350,9 @@ def make_optimization_journey() -> None:
 
 
 def make_multiseed_stability() -> None:
-    ms1 = pd.read_csv(TV2 / "multiseed_results.csv").query("seed not in ['mean', 'std']")
-    ms2 = pd.read_csv(TV2 / "multiseed_round2_results.csv").query("seed not in ['mean', 'std']")
-    ms3 = pd.read_csv(TV2 / "multiseed_round3_results.csv")
+    ms1 = pd.read_csv(TV2 / "diagnostics" / "multiseed_results.csv").query("seed not in ['mean', 'std']")
+    ms2 = pd.read_csv(TV2 / "diagnostics" / "multiseed_round2_results.csv").query("seed not in ['mean', 'std']")
+    ms3 = pd.read_csv(TV2 / "diagnostics" / "multiseed_round3_results.csv")
 
     groups = [
         ("v1 (30 cây)\n6 feature", ms1["test_f1"].astype(float), ms1["test_pr_auc"].astype(float), ms1["test_mae"].astype(float), ms1["test_rmse"].astype(float)),
@@ -400,13 +400,13 @@ def make_multiseed_stability() -> None:
 
 
 def make_confusion_and_curves() -> None:
-    fl = pd.read_csv(TV1 / "features_labels.csv").query("split == 'Test'").reset_index(drop=True)
+    fl = pd.read_csv(BASE / "data" / "processed" / "features_labels.csv").query("split == 'Test'").reset_index(drop=True)
     y = fl["fail"].to_numpy()
     models_data = [
         ("TV1 · RF riêng (6f)", pd.read_csv(TV1 / "rf_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_INDIGO),
-        ("TV2 · DT đa nhiệm (6f)", pd.read_csv(TV2 / "dt_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_SLATE),
-        ("TV2 · RF v2 (6f)", pd.read_csv(TV2 / "rf_mt_v2_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_TEAL),
-        ("TV2 · RF v3 ext (+pre_course)", pd.read_csv(TV2 / "rf_mt_v3_ext_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_ORANGE),
+        ("TV2 · DT đa nhiệm (6f)", pd.read_csv(TV2 / "predictions" / "dt_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_SLATE),
+        ("TV2 · RF v2 (6f)", pd.read_csv(TV2 / "predictions" / "rf_mt_v2_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_TEAL),
+        ("TV2 · RF v3 ext (+pre_course)", pd.read_csv(TV2 / "predictions" / "rf_mt_v3_ext_predictions.csv").query("split == 'Test'").reset_index(drop=True), C_ORANGE),
     ]
 
     fig = plt.figure(figsize=(13.2, 7.6))
@@ -451,7 +451,7 @@ def make_confusion_and_curves() -> None:
 
 
 def make_error_and_calibration() -> None:
-    ea = pd.read_csv(TV2 / "error_analysis.csv")
+    ea = pd.read_csv(TV2 / "diagnostics" / "error_analysis.csv")
     # Short readable labels
     ea_short = ea["group"].str.replace("Ít tương tác (total_clicks ≤ Q25=219)", "Ít tương tác\n(clicks ≤ 219)", regex=False)
     ea_short = ea_short.str.replace("Tương tác cao hơn (total_clicks > Q25=219)", "Tương tác cao\n(clicks > 219)", regex=False)
@@ -477,10 +477,10 @@ def make_error_and_calibration() -> None:
                      va="center", fontsize=7.6, color="#334155")
 
     # Reliability diagram on Test (quantile bins)
-    fl = pd.read_csv(TV1 / "features_labels.csv").query("split == 'Test'").reset_index(drop=True)
+    fl = pd.read_csv(BASE / "data" / "processed" / "features_labels.csv").query("split == 'Test'").reset_index(drop=True)
     y_true = fl["fail"].to_numpy()
-    p_v2 = pd.read_csv(TV2 / "rf_mt_v2_predictions.csv").query("split == 'Test'")["p_fail"].to_numpy()
-    p_v3 = pd.read_csv(TV2 / "rf_mt_v3_ext_predictions.csv").query("split == 'Test'")["p_fail"].to_numpy()
+    p_v2 = pd.read_csv(TV2 / "predictions" / "rf_mt_v2_predictions.csv").query("split == 'Test'")["p_fail"].to_numpy()
+    p_v3 = pd.read_csv(TV2 / "predictions" / "rf_mt_v3_ext_predictions.csv").query("split == 'Test'")["p_fail"].to_numpy()
 
     axes[1].plot([0, 0.55], [0, 0.55], "--", color="#94a3b8", lw=1.4, label="Hiệu chỉnh hoàn hảo")
     for name, p, col, mk in [

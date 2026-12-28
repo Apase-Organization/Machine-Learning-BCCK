@@ -1,13 +1,13 @@
 """Round 2 optimization & ablation study for Learning Radar — Member 2.
 
 Keeps ALL Round 1 outputs intact and logs all new runs separately into:
-  - evidence/TV2/tuning_round2_results.csv
-  - evidence/TV2/feature_ablation_results.csv
-  - evidence/TV2/calibration_check.csv
-  - evidence/TV2/multiseed_round2_results.csv
-  - evidence/TV2/optimization_comparison.csv
-  - evidence/TV2/optimization_round2_metadata.json
-  - evidence/TV2/rf_mt_v2_predictions.csv
+  - evidence/TV2/tuning/tuning_round2_results.csv
+  - evidence/TV2/diagnostics/feature_ablation_results.csv
+  - evidence/TV2/diagnostics/calibration_check.csv
+  - evidence/TV2/diagnostics/multiseed_round2_results.csv
+  - evidence/TV2/metrics/optimization_comparison.csv
+  - evidence/TV2/metadata/optimization_round2_metadata.json
+  - evidence/TV2/predictions/rf_mt_v2_predictions.csv
   - evidence/TV2/models/rf_multitask_v2.joblib
   - report/TV2/charts/optimization_comparison.png
 
@@ -49,11 +49,11 @@ from sklearn.metrics import (
 
 from multitask_tree import MultiTaskRandomForest
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parents[1]
 TV1_DIR = BASE_DIR / "evidence" / "TV1"
 TV2_DIR = BASE_DIR / "evidence" / "TV2"
 MODELS_DIR = TV2_DIR / "models"
-REPORT_DIR = BASE_DIR / "report" / "TV2" / "charts"
+REPORT_DIR = BASE_DIR / "docs" / "report" / "TV2" / "charts"
 
 KEYS = ["code_module", "code_presentation", "id_student"]
 BASE_FEATURES = ["active_days", "total_clicks", "clicks_w1", "clicks_w2", "clicks_w3", "clicks_w4"]
@@ -133,7 +133,9 @@ def add_derived_features(df: pd.DataFrame) -> Tuple[pd.DataFrame, List[str]]:
 
 
 def main() -> None:
-    df = pd.read_csv(TV1_DIR / "features_labels.csv")
+    for folder in ("metrics", "predictions", "tuning", "diagnostics", "metadata", "models"):
+        (TV2_DIR / folder).mkdir(parents=True, exist_ok=True)
+    df = pd.read_csv(BASE_DIR / "data" / "processed" / "features_labels.csv")
     train_df = df.query("split == 'Train'").reset_index(drop=True)
     val_df = df.query("split == 'Validation'").reset_index(drop=True)
     test_df = df.query("split == 'Test'").reset_index(drop=True)
@@ -211,7 +213,7 @@ def main() -> None:
     r2_df = pd.DataFrame(rows).sort_values(
         ["val_f1", "val_pr_auc", "val_mae"], ascending=[False, False, True]
     ).reset_index(drop=True)
-    r2_df.to_csv(TV2_DIR / "tuning_round2_results.csv", index=False)
+    r2_df.to_csv(TV2_DIR / "tuning" / "tuning_round2_results.csv", index=False)
 
     # Also inspect top config by PR-AUC (threshold-free ranking metric!) strictly on Validation
     best_by_f1 = r2_df.iloc[0]
@@ -267,7 +269,7 @@ def main() -> None:
     mean_r = {"seed": "mean", **{c: float(ms_df[c].mean()) for c in ms_df.columns[1:]}}
     std_r = {"seed": "std", **{c: float(ms_df[c].std(ddof=1)) for c in ms_df.columns[1:]}}
     pd.concat([ms_df, pd.DataFrame([mean_r, std_r])], ignore_index=True).to_csv(
-        TV2_DIR / "multiseed_round2_results.csv", index=False
+        TV2_DIR / "diagnostics" / "multiseed_round2_results.csv", index=False
     )
 
     # 3. Also test Round 2 winner selected by Validation PR-AUC (separate comparison row)
@@ -317,7 +319,7 @@ def main() -> None:
             "test_roc_auc": mt_f["roc_auc"], "test_mae": mt_f["mae"], "test_rmse": mt_f["rmse"], "test_r2": mt_f["r2"],
         })
     fe_df = pd.DataFrame(fe_rows)
-    fe_df.to_csv(TV2_DIR / "feature_ablation_results.csv", index=False)
+    fe_df.to_csv(TV2_DIR / "diagnostics" / "feature_ablation_results.csv", index=False)
 
     # 5. Probability calibration check (Platt / Sigmoid fitted strictly on Validation, evaluated on Test)
     pv2, sv2 = best_rf2.predict(X_va)
@@ -348,7 +350,7 @@ def main() -> None:
             "test_f1": float(f1_score(yc_te, (pt2_cal >= thr2_cal).astype(int))),
         },
     ])
-    cal_df.to_csv(TV2_DIR / "calibration_check.csv", index=False)
+    cal_df.to_csv(TV2_DIR / "diagnostics" / "calibration_check.csv", index=False)
 
     # 6. Save Round 2 predictions & joblib model
     non_train = df.loc[df["split"] != "Train", KEYS + ["split", "id_assessment"]].copy()
@@ -356,7 +358,7 @@ def main() -> None:
     non_train["p_fail"] = pf_nt
     non_train["pred_fail"] = (pf_nt >= thr2).astype(int)
     non_train["pred_score"] = sc_nt
-    non_train.to_csv(TV2_DIR / "rf_mt_v2_predictions.csv", index=False)
+    non_train.to_csv(TV2_DIR / "predictions" / "rf_mt_v2_predictions.csv", index=False)
 
     v2_joblib = MODELS_DIR / "rf_multitask_v2.joblib"
     joblib.dump(
@@ -372,7 +374,7 @@ def main() -> None:
     )
 
     # 7. Side-by-side comparison table: TV1 RF separate vs TV2 Round 1 vs TV2 Round 2 (F1 & PR-AUC)
-    m_v1_sum = pd.read_csv(TV2_DIR / "metrics_summary.csv")
+    m_v1_sum = pd.read_csv(TV2_DIR / "metrics" / "metrics_summary.csv")
     tv1_va = m_v1_sum.query("model == 'RF_separate_TV1' and split == 'Validation'").iloc[0]
     tv1_te = m_v1_sum.query("model == 'RF_separate_TV1' and split == 'Test'").iloc[0]
     r1_va = m_v1_sum.query("model == 'RF_multitask' and split == 'Validation'").iloc[0]
@@ -396,7 +398,7 @@ def main() -> None:
          "test_f1": m_prauc_test["f1"], "test_recall": m_prauc_test["recall"], "test_pr_auc": m_prauc_test["pr_auc"], "test_roc_auc": m_prauc_test["roc_auc"],
          "test_mae": m_prauc_test["mae"], "test_rmse": m_prauc_test["rmse"], "test_r2": m_prauc_test["r2"]},
     ])
-    comp_df.to_csv(TV2_DIR / "optimization_comparison.csv", index=False)
+    comp_df.to_csv(TV2_DIR / "metrics" / "optimization_comparison.csv", index=False)
 
     # 8. Comparison figure
     fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.0))
@@ -450,7 +452,7 @@ def main() -> None:
             "test_metrics": m_prauc_test,
         },
     }
-    (TV2_DIR / "optimization_round2_metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    (TV2_DIR / "metadata" / "optimization_round2_metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("\n=== OPTIMIZATION COMPARISON ===")
     print(comp_df.to_string(index=False))
@@ -459,7 +461,7 @@ def main() -> None:
     print("\n=== CALIBRATION CHECK ===")
     print(cal_df.to_string(index=False))
     print("\n=== MULTI-SEED ROUND 2 (mean ± std) ===")
-    ms_out = pd.read_csv(TV2_DIR / "multiseed_round2_results.csv")
+    ms_out = pd.read_csv(TV2_DIR / "diagnostics" / "multiseed_round2_results.csv")
     print(ms_out.tail(2)[["seed", "test_f1_raw", "test_f1_smooth", "test_f1_oob", "test_pr_auc", "test_mae", "test_rmse"]].to_string(index=False))
 
 

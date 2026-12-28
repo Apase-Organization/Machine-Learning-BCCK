@@ -90,4 +90,4 @@ SUY LUẬN(x, rừng, τ):
 
 Cây đơn dùng cùng `TẠO NÚT` trên toàn bộ Train, không bootstrap và xét toàn bộ đặc trưng trong cấu hình cây đối chiếu. Với mỗi cấu hình rừng, bước chọn `τ` thực hiện trên dự báo Validation, bên ngoài thuật toán xây cây.
 
-**Đối chiếu triển khai:** [`multitask_tree.py`](../../evidence/TV2/multitask_tree.py) · [`run_tv2.py`](../../evidence/TV2/run_tv2.py) · [`optimize_tv2.py`](../../evidence/TV2/optimize_tv2.py).
+**Đối chiếu triển khai:** [`multitask_tree.py`](../../../src/multitask_tree.py) · [`run_tv2.py`](../../../src/run_tv2.py) · [`optimize_tv2.py`](../../../src/optimize_tv2.py).

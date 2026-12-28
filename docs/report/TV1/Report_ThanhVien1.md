@@ -157,8 +157,8 @@ Trong kho dự án thực tế (thay vì gói nén `LearningRadar_TV1.zip` nêu 
 | Tham chiếu cũ ở mục 6 | Đường dẫn thực tế trong kho dự án |
 |---|---|
 | `oulad.zip` | `ML_BCCK/data/oulad/` (7 tệp CSV đã giải nén) |
-| `Bao_cao.md` | `ML_BCCK/report/TV1/Report_ThanhVien1.md` |
-| `weekly.png` | `ML_BCCK/report/TV1/weekly.png` |
-| `Thanh_vien_1.ipynb` và các tệp CSV kết quả | `ML_BCCK/evidence/TV1/` |
+| `Bao_cao.md` | `ML_BCCK/docs/report/TV1/Report_ThanhVien1.md` |
+| `weekly.png` | `ML_BCCK/docs/report/TV1/weekly.png` |
+| `Thanh_vien_1.ipynb` và các tệp CSV kết quả | `ML_BCCK/src/notebooks/` (notebook) và `ML_BCCK/evidence/TV1/` (kết quả) |
 
 Notebook `Thanh_vien_1.ipynb` đã được bổ sung cơ chế tự nhận diện dữ liệu từ `oulad.zip` (nếu có) hoặc thư mục `../../data/oulad/`, cùng mục kiểm tra bổ sung (mục 7) ở cuối notebook để các thành viên khác chạy kiểm chứng lại mà không cần đóng gói zip.

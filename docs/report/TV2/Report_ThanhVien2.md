@@ -9,7 +9,7 @@ Thành viên 2 phụ trách cài đặt **mô hình đa nhiệm** dùng chung m�
 - **Xác suất trượt cuối môn** (`p_fail` trong `[0, 1]`) và nhãn cảnh báo (`pred_fail`).
 - **Điểm bài đánh giá mục tiêu** (`pred_score` trong `[0, 100]`, hạn nộp ngày 33).
 
-Toàn bộ thực nghiệm dùng trực tiếp bảng dữ liệu bàn giao từ Thành viên 1 (`evidence/TV1/features_labels.csv`, SHA-256 `7c06520f...a4eda3`), giữ nguyên cách chia theo thời gian (`2013J` Train: 749, `2014B` Validation: 472, `2014J` Test: 826) và 6 đặc trưng tương tác tuần 1–4.
+Toàn bộ thực nghiệm dùng trực tiếp bảng dữ liệu bàn giao từ Thành viên 1 (`data/processed/features_labels.csv`, SHA-256 `7c06520f...a4eda3`), giữ nguyên cách chia theo thời gian (`2013J` Train: 749, `2014B` Validation: 472, `2014J` Test: 826) và 6 đặc trưng tương tác tuần 1–4.
 
 | Phương án | Cách hoạt động | Ưu / nhược điểm | Vai trò |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Mặc định hai nhiệm vụ có trọng số bằng nhau (`w_clf = 0,5`, `w_r
 
 ### 2.3. Kiểm thử trên dữ liệu nhỏ (Sanity Check)
 
-Trong `evidence/TV2/multitask_tree.py` (kết quả lưu tại `sanity_check_output.txt`), cây và rừng đa nhiệm đạt độ chính xác phân loại `1,000` trên tập dữ liệu giả 100 mẫu có biên `x1 < 40`, cắt đúng tại `x1_clicks <= 39,51`, rồi tiếp tục tách theo MSE ở các nút thuần phân loại để dự báo điểm (DT MAE `3,06`; RF MAE `4,84`, OOB MAE `5,57`). Các kiểm tra biên đầu ra `[0, 1]`, `[0, 100]` và điều kiện dừng `min_samples_leaf` đều vượt qua.
+Trong `src/multitask_tree.py` (chạy lại bằng `python src/multitask_tree.py`), cây và rừng đa nhiệm đạt độ chính xác phân loại `1,000` trên tập dữ liệu giả 100 mẫu có biên `x1 < 40`, cắt đúng tại `x1_clicks <= 39,51`, rồi tiếp tục tách theo MSE ở các nút thuần phân loại để dự báo điểm (DT MAE `3,06`; RF MAE `4,84`, OOB MAE `5,57`). Các kiểm tra biên đầu ra `[0, 1]`, `[0, 100]` và điều kiện dừng `min_samples_leaf` đều vượt qua.
 
 ![Hình 1. Minh họa cấu trúc Decision Tree đa nhiệm (3 tầng đầu, dữ liệu Train)](charts/tree_diagram.png)
 
@@ -51,7 +51,7 @@ Tổng cộng **20 cấu hình** được đánh giá (12 cấu hình `DT_multit
 | DT đa nhiệm | depth `3`, `w=(0.5, 0.5)`, leaf `10` | 0,1985 | 0,439 | — | 0,489 | 0,421 | 8,51 | — | 9,20 |
 | RF đa nhiệm | `30` cây, depth `4`, `max_features=3`, leaf `10` | 0,2302 | 0,529 | 0,430 | **0,491** | 0,436 | 8,30 | 8,85 | **9,12** |
 
-Nhận xét từ bảng `tuning_results.csv`:
+Nhận xét từ bảng `tuning/tuning_results.csv`:
 
 - Khi tăng độ sâu `DT_multitask` từ `3` lên `8`, Train R² tăng từ `0,203` lên `0,329` nhưng Validation R² tụt xuống `-0,049` và Validation MAE tăng lên `9,78` — dấu hiệu quá khớp rõ rệt ở cây đơn sâu.
 - Với `RF_multitask`, các cấu hình depth `4` ổn định hơn depth `8` (Val F1 `0,491` vs `0,479`, Val MAE `9,12` vs `9,18–9,27`, OOB gần Validation hơn).
@@ -80,7 +80,7 @@ Nhận xét từ bảng `tuning_results.csv`:
 2. **So với hai RF độc lập (TV1):** RF đa nhiệm **tốt hơn nhẹ về hồi quy** (MAE `8,97` vs `8,99`, RMSE `11,15` vs `11,25`, R² `0,035` vs `0,017`), trong khi hai RF độc lập **nhỉnh hơn về phân loại** (F1 `0,388` vs `0,373`, PR-AUC `0,329` vs `0,295`). Điều này cho thấy việc dùng chung cấu trúc cây tạo sự đánh đổi nhẹ giữa hai mục tiêu nhưng vẫn giữ hiệu năng rất gần hai rừng riêng chỉ với một mô hình duy nhất.
 3. **Về mốc Dummy hồi quy:** Dự báo hằng số trung vị Train (`88` điểm) đạt MAE thấp hơn (`8,33`) do phân bố điểm lệch phải quanh `88–91`, nhưng RMSE cao hơn (`11,36`) và R² âm (`-0,001`). Do đó cần báo cáo đồng thời MAE, RMSE và R² thay vì chỉ nhìn riêng MAE.
 4. **Độ ổn định qua 5 seed (`[0, 1, 2, 42, 100]`):** RF đa nhiệm đạt Test F1 = **`0,3712 ± 0,0038`**, Recall = `0,5531 ± 0,0685`, PR-AUC = `0,2972 ± 0,0090`, MAE = **`8,9606 ± 0,0508`**, RMSE = `11,1301 ± 0,0697`.
-5. **Thử nghiệm trọng số Gini/MSE (`weight_ablation.csv`):** Thay đổi `(w_clf, w_reg)` từ `(1,0; 0,0)` đến `(0,0; 1,0)` chỉ làm Test F1 dao động trong `0,368–0,380` và MAE trong `8,92–8,97`, cho thấy với 6 đặc trưng tương tác hiện tại hai nhiệm vụ có hướng chia nút tương đối đồng nhất.
+5. **Thử nghiệm trọng số Gini/MSE (`diagnostics/weight_ablation.csv`):** Thay đổi `(w_clf, w_reg)` từ `(1,0; 0,0)` đến `(0,0; 1,0)` chỉ làm Test F1 dao động trong `0,368–0,380` và MAE trong `8,92–8,97`, cho thấy với 6 đặc trưng tương tác hiện tại hai nhiệm vụ có hướng chia nút tương đối đồng nhất.
 
 ## 5. Phân tích đặc trưng, ngưỡng cảnh báo và lỗi
 
@@ -91,7 +91,7 @@ Nhận xét từ bảng `tuning_results.csv`:
 ![Hình 3. Đường cong Precision-Recall và lựa chọn ngưỡng trên Validation](charts/pr_curve.png)
 
 - **Ngưỡng cảnh báo:** Do tỷ lệ trượt chỉ `17,6–24,4%`, ngưỡng mặc định `0,50` chỉ bắt được `8 / 145` ca trượt (Recall `5,5%`). Chọn ngưỡng trên Validation (`0,230`) nâng Recall lên `55,2%` (`80 / 145`) và F1 lên `0,373`.
-- **Phân tích lỗi trên Test (`error_analysis.csv`):**
+- **Phân tích lỗi trên Test (`diagnostics/error_analysis.csv`):**
   - Nhóm ít tương tác (`total_clicks <= 219`, `n = 256`): tỷ lệ trượt thực tế `30,1%`, mô hình cảnh báo `79,7%` (tỷ lệ dương tính giả trong nhóm cao `52,7%`, MAE `12,11`).
   - Nhóm tương tác cao hơn (`total_clicks > 219`, `n = 570`): tỷ lệ trượt `11,9%`, độ chính xác `77,9%`, MAE `7,56`.
   - Nhóm không hoạt động (`active_days == 0`, `n = 9`): cỡ mẫu rất nhỏ nên không kết luận mạnh; cả 9 đều bị cảnh báo trượt (thực tế `4/9` trượt, MAE `14,05`).
@@ -106,15 +106,15 @@ Môi trường thực thi: Python `3.12.14`, NumPy `2.5.5`, pandas `3.1.1`, scik
   - `RF_multitask`: huấn luyện `0,119 s`, dự báo Val+Test `0,030 s` (`0,023 ms/mẫu`), dung lượng `rf_multitask.joblib` = `107,2 KB`.
 - **Tệp bàn giao chính trong `ML_BCCK/evidence/TV2/`:**
   - `multitask_tree.py`, `run_tv2.py`, `Thanh_vien_2.ipynb` (đã chạy hết và lưu output).
-  - `dt_predictions.csv`, `rf_mt_predictions.csv` (đúng schema 8 cột khớp `TV1/rf_predictions.csv`: `472` dòng Validation + `826` dòng Test = `1.298` dòng).
-  - `tuning_results.csv`, `weight_ablation.csv`, `metrics_summary.csv`, `multiseed_results.csv`, `permutation_importance.csv`, `error_analysis.csv`, `threshold_curve_val.csv`.
-  - `data_summary.json`, `run_metadata.json`, `requirements.txt`, `sanity_check_output.txt`.
+  - `predictions/dt_predictions.csv`, `predictions/rf_mt_predictions.csv` (đúng schema 8 cột khớp `TV1/rf_predictions.csv`: `472` dòng Validation + `826` dòng Test = `1.298` dòng).
+  - `tuning/tuning_results.csv`, `diagnostics/weight_ablation.csv`, `metrics/metrics_summary.csv`, `diagnostics/multiseed_results.csv`, `diagnostics/permutation_importance.csv`, `diagnostics/error_analysis.csv`, `diagnostics/threshold_curve_val.csv`.
+  - `metadata/data_summary.json`, `metadata/run_metadata.json`. Xem `requirements.txt` ở gốc dự án.
   - `models/dt_multitask.joblib`, `models/rf_multitask.joblib` (kèm `features`, `threshold`, `gini_scale`, `mse_scale`, `params`).
 
 
 ## 7. Kết quả tối ưu Round 2 và các thử nghiệm mở rộng
 
-Toàn bộ kết quả Round 1 được giữ nguyên. Round 2 mở rộng tìm kiếm lên **171 cấu hình** `RF_multitask` (vẫn trên đúng 6 đặc trưng gốc để so sánh công bằng với TV1, **mọi lựa chọn chốt hoàn toàn trên Validation `2014B`**). Kịch bản chạy: `evidence/TV2/optimize_tv2.py`.
+Toàn bộ kết quả Round 1 được giữ nguyên. Round 2 mở rộng tìm kiếm lên **171 cấu hình** `RF_multitask` (vẫn trên đúng 6 đặc trưng gốc để so sánh công bằng với TV1, **mọi lựa chọn chốt hoàn toàn trên Validation `2014B`**). Kịch bản chạy: `src/optimize_tv2.py`.
 
 ![Hình 4. So sánh trước và sau tối ưu Round 2 trên 6 đặc trưng gốc](charts/optimization_comparison.png)
 
@@ -162,17 +162,17 @@ Hiệu chỉnh Platt trên Validation (`2014B`) làm Brier và Log-loss trên Te
 ### 7.5. Tệp bổ sung Round 2 trong `ML_BCCK/evidence/TV2/`
 
 - `optimize_tv2.py`
-- `tuning_round2_results.csv` (toàn bộ `171` cấu hình)
-- `multiseed_round2_results.csv` (5 seed, so sánh 3 cách chọn ngưỡng)
-- `feature_ablation_results.csv`, `calibration_check.csv`
-- `optimization_comparison.csv`, `optimization_round2_metadata.json`
-- `rf_mt_v2_predictions.csv`, `models/rf_multitask_v2.joblib`
-- Biểu đồ: `ML_BCCK/report/TV2/charts/optimization_comparison.png`
+- `tuning/tuning_round2_results.csv` (toàn bộ `171` cấu hình)
+- `diagnostics/multiseed_round2_results.csv` (5 seed, so sánh 3 cách chọn ngưỡng)
+- `diagnostics/feature_ablation_results.csv`, `diagnostics/calibration_check.csv`
+- `metrics/optimization_comparison.csv`, `metadata/optimization_round2_metadata.json`
+- `predictions/rf_mt_v2_predictions.csv`, `models/rf_multitask_v2.joblib`
+- Biểu đồ: `ML_BCCK/docs/report/TV2/charts/optimization_comparison.png`
 
 
 ## 8. Kết quả tối ưu Round 3 (Track A: 6 đặc trưng gốc | Track B: mở rộng ≤ tuần 4)
 
-Round 3 chạy tổng cộng **280 cấu hình** (`112` cấu hình Track A + `168` cấu hình Track B), giữ nguyên toàn bộ kết quả Round 1 và Round 2. Mọi lựa chọn cấu hình và ngưỡng đều chốt hoàn toàn trên **Validation (`2014B`)**. Kịch bản chạy: `evidence/TV2/optimize_round3.py`.
+Round 3 chạy tổng cộng **280 cấu hình** (`112` cấu hình Track A + `168` cấu hình Track B), giữ nguyên toàn bộ kết quả Round 1 và Round 2. Mọi lựa chọn cấu hình và ngưỡng đều chốt hoàn toàn trên **Validation (`2014B`)**. Kịch bản chạy: `src/optimize_round3.py`.
 
 ![Hình 5. So sánh TV1 và cả 3 vòng tối ưu TV2](charts/optimization_round3.png)
 
@@ -208,9 +208,9 @@ Round 3 chạy tổng cộng **280 cấu hình** (`112` cấu hình Track A + `1
 
 - `optimize_round3.py`
 - `features_labels_extended_r3.csv` (bảng đặc trưng mở rộng tách riêng, không ghi đè TV1)
-- `tuning_round3_base_results.csv` (`112` cấu hình Track A, đủ từng tham số & metric)
-- `tuning_round3_extended_results.csv` (`168` cấu hình Track B, đủ từng tham số & metric)
-- `multiseed_round3_results.csv`, `optimization_round3_comparison.csv`, `optimization_round3_metadata.json`
-- `rf_mt_v3_base_predictions.csv`, `rf_mt_v3_ext_predictions.csv` (khớp schema 8 cột TV1)
+- `tuning/tuning_round3_base_results.csv` (`112` cấu hình Track A, đủ từng tham số & metric)
+- `tuning/tuning_round3_extended_results.csv` (`168` cấu hình Track B, đủ từng tham số & metric)
+- `diagnostics/multiseed_round3_results.csv`, `metrics/optimization_round3_comparison.csv`, `metadata/optimization_round3_metadata.json`
+- `predictions/rf_mt_v3_base_predictions.csv`, `predictions/rf_mt_v3_ext_predictions.csv` (khớp schema 8 cột TV1)
 - `models/rf_multitask_v3_base.joblib`, `models/rf_multitask_v3_ext.joblib`
-- Biểu đồ: `ML_BCCK/report/TV2/charts/optimization_round3.png`
+- Biểu đồ: `ML_BCCK/docs/report/TV2/charts/optimization_round3.png`

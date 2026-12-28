@@ -92,7 +92,7 @@ SUY LUẬN(x, rừng, τ):
 
 Cây đơn dùng cùng `TẠO NÚT` trên toàn bộ Train, không bootstrap và xét toàn bộ đặc trưng trong cấu hình cây đối chiếu. Với mỗi cấu hình rừng, bước chọn `τ` thực hiện trên dự báo Validation, bên ngoài thuật toán xây cây.
 
-**Đối chiếu triển khai:** [`multitask_tree.py`](../evidence/TV2/multitask_tree.py) · [`run_tv2.py`](../evidence/TV2/run_tv2.py) · [`optimize_tv2.py`](../evidence/TV2/optimize_tv2.py).
+**Đối chiếu triển khai:** [`multitask_tree.py`](../../src/multitask_tree.py) · [`run_tv2.py`](../../src/run_tv2.py) · [`optimize_tv2.py`](../../src/optimize_tv2.py).
 
 ## CHƯƠNG 4. THỰC NGHIỆM VÀ ĐÁNH GIÁ
 
@@ -118,7 +118,7 @@ Chia theo đợt thay vì trộn ngẫu nhiên để đánh giá trên một đ�
 | Decision Tree đa nhiệm | Một cây với tiêu chí chia kết hợp hai nhiệm vụ; làm mốc so sánh với rừng. |
 | RF đa nhiệm v2 – F1 | 60 cây, độ sâu tối đa 4, ít nhất 10 mẫu/lá, xét 3 đặc trưng/nút; trọng số phân loại và hồi quy đều 0,5; không dùng trọng số lớp. Ngưỡng cảnh báo chọn trên Validation là 0,1899. |
 
-So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng feature thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Notebook TV1 ghi Python 3.13.12; phiên bản thư viện cho TV2 có trong [`requirements.txt`](../evidence/TV2/requirements.txt). Chưa xác minh được cấu hình CPU, RAM và hệ điều hành của lượt chạy đã tạo các CSV, nên không điền thông số giả định.
+So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng feature thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Notebook TV1 ghi Python 3.13.12; phiên bản thư viện cho TV2 có trong [`requirements.txt`](../../requirements.txt). Chưa xác minh được cấu hình CPU, RAM và hệ điều hành của lượt chạy đã tạo các CSV, nên không điền thông số giả định.
 
 ### 4.3. Phương pháp đánh giá
 
@@ -172,5 +172,5 @@ Mục tiêu tạo được hai đầu ra từ một mô hình đã đạt. Lợi
 
 - Kuzilek, J., Hlosta, M. & Zdrahal, Z. (2017). *Open University Learning Analytics Dataset*. Scientific Data, 4, 170171. <https://doi.org/10.1038/sdata.2017.171>.
 - Breiman, L. (2001). *Random Forests*. Machine Learning, 45, 5–32. <https://doi.org/10.1023/A:1010933404324>.
-- **Mã nguồn và cách chạy:** [`multitask_tree.py`](../evidence/TV2/multitask_tree.py), [`run_tv2.py`](../evidence/TV2/run_tv2.py), [`optimize_tv2.py`](../evidence/TV2/optimize_tv2.py), [`optimize_round3.py`](../evidence/TV2/optimize_round3.py) và [README của Learning Radar](../README.md#chạy-lại). Chưa xác nhận URL GitHub riêng của Learning Radar.
-- **Bảng kết quả gốc:** [`metrics_summary.csv`](../evidence/TV2/metrics_summary.csv), [`optimization_comparison.csv`](../evidence/TV2/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../evidence/TV2/optimization_round3_comparison.csv), [`error_analysis.csv`](../evidence/TV2/error_analysis.csv) và [báo cáo TV1](TV1/Report_ThanhVien1.md).
+- **Mã nguồn và cách chạy:** [`multitask_tree.py`](../../src/multitask_tree.py), [`run_tv2.py`](../../src/run_tv2.py), [`optimize_tv2.py`](../../src/optimize_tv2.py), [`optimize_round3.py`](../../src/optimize_round3.py) và [README của Learning Radar](../../README.md#chạy-lại). Chưa xác nhận URL GitHub riêng của Learning Radar.
+- **Bảng kết quả gốc:** [`metrics_summary.csv`](../../evidence/TV2/metrics/metrics_summary.csv), [`optimization_comparison.csv`](../../evidence/TV2/metrics/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../../evidence/TV2/metrics/optimization_round3_comparison.csv), [`error_analysis.csv`](../../evidence/TV2/diagnostics/error_analysis.csv) và [báo cáo TV1](TV1/Report_ThanhVien1.md).

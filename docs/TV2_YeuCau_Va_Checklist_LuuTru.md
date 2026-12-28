@@ -15,7 +15,7 @@
 ## 2. Có nên copy notebook `.ipynb` của Thành viên 1?
 
 - **Không nên chạy lại toàn bộ tiền xử lý OULAD thô từ đầu.** Nếu copy nguyên code xử lý dữ liệu thô, rất dễ lệch phiên bản hoặc vô tình sửa logic lọc mẫu/tính đặc trưng khiến TV2 và TV1/TV3 không còn so sánh trên cùng dữ liệu.
-- **Cách làm khuyến nghị:** Có thể tham khảo bố cục notebook gọn gàng của TV1 để tạo `ML_BCCK/evidence/TV2/Thanh_vien_2.ipynb`, nhưng **đọc trực tiếp** `ML_BCCK/evidence/TV1/features_labels.csv` và giữ nguyên cột `split`, `id_assessment`, 6 đặc trưng (`active_days`, `total_clicks`, `clicks_w1`..`clicks_w4`) cùng 2 nhãn (`fail`, `score`). Khi cần đối chiếu với mô hình đối chứng của TV1, đọc thêm `ML_BCCK/evidence/TV1/rf_predictions.csv`.
+- **Cách làm khuyến nghị:** Có thể tham khảo bố cục notebook gọn gàng của TV1 để tạo `ML_BCCK/src/notebooks/Thanh_vien_2.ipynb`, nhưng **đọc trực tiếp** `ML_BCCK/data/processed/features_labels.csv` và giữ nguyên cột `split`, `id_assessment`, 6 đặc trưng (`active_days`, `total_clicks`, `clicks_w1`..`clicks_w4`) cùng 2 nhãn (`fail`, `score`). Khi cần đối chiếu với mô hình đối chứng của TV1, đọc thêm `ML_BCCK/evidence/TV1/rf_predictions.csv`.
 
 ---
 
@@ -25,7 +25,7 @@
 
 | Hạng mục | Nội dung cần lưu cụ thể cho TV2 | Nơi lưu đề xuất |
 |---|---|---|
-| Nguồn & phiên bản / hash dataset | Đường dẫn đầu vào `evidence/TV1/features_labels.csv` và SHA-256 (hiện tại: `7c06520f925308c6b17e0e20aabe12b92a3ec76cee5d48505695c3dc74a4eda3`); hash đối chiếu `rf_predictions.csv` (`c904df739b9240d521ca604ce6dc653631e05fff4b7a639658539512f40f9936`) | `run_metadata.json` |
+| Nguồn & phiên bản / hash dataset | Đường dẫn đầu vào `data/processed/features_labels.csv` và SHA-256 (hiện tại: `7c06520f925308c6b17e0e20aabe12b92a3ec76cee5d48505695c3dc74a4eda3`); hash đối chiếu `rf_predictions.csv` (`c904df739b9240d521ca604ce6dc653631e05fff4b7a639658539512f40f9936`) | `run_metadata.json` |
 | Số mẫu & số feature | Tổng `2.047` mẫu (`Train: 749`, `Validation: 472`, `Test: 826`), `6` feature tương tác tuần 1–4 | `data_summary.json` |
 | Phân bố nhãn `fail` | Tỷ lệ lớp `0` / `1` riêng cho Train, Validation, Test (`fail` hiện tại: Train `18,96%`, Val `24,36%`, Test `17,55%`) | `data_summary.json` |
 | Phân bố target `score` | `count`, `mean`, `std`, `min`, `25%`, `median`, `75%`, `max` cho Train, Validation, Test | `data_summary.json` |
@@ -66,9 +66,9 @@
 
 | Hạng mục | Nội dung cần lưu | Nơi lưu đề xuất |
 |---|---|---|
-| Feature importance | **Permutation importance** tính trên tập **Validation/Test** (riêng cho nhiệm vụ phân loại `fail` — theo PR-AUC hoặc F1, và riêng cho nhiệm vụ hồi quy `score` — theo MAE). Nếu có thể, vẽ kèm biểu đồ cột so sánh và ghi rõ seed/số lần lặp (`n_repeats`). (Nếu dùng importance mặc định theo impurity thì chỉ tham khảo và nêu rõ hạn chế thiên vị.) | `permutation_importance.csv` + `report/TV2/charts/feature_importance.png` |
-| Phân tích lỗi (Error analysis) | Thống kê sai sót trên tập Validation/Test theo từng nhóm cụ thể: nhóm lớp thật (`Pass`/`Distinction` vs `Fail`), nhóm tương tác thấp (vd `total_clicks` dưới phân vị 25% hoặc `active_days == 0`), nhóm học viên điểm cao nhưng vẫn trượt hoặc ngược lại. **Ghi rõ số mẫu `n` của từng nhóm** (không kết luận mạnh nếu nhóm nhỏ) | `error_analysis.csv` + nhận xét trong `report/TV2/` |
-| Ngưỡng quyết định | So sánh ngắn gọn ngưỡng mặc định `0.5` với ngưỡng chọn trên Validation (vì tỷ lệ trượt thấp ~19%, ngưỡng `0.5` thường bỏ sót rất nhiều ca trượt). Có thể lưu biểu đồ Precision-Recall curve và F1 theo ngưỡng trên Validation | `threshold_curve_val.csv` + `report/TV2/charts/pr_curve.png` |
+| Feature importance | **Permutation importance** tính trên tập **Validation/Test** (riêng cho nhiệm vụ phân loại `fail` — theo PR-AUC hoặc F1, và riêng cho nhiệm vụ hồi quy `score` — theo MAE). Nếu có thể, vẽ kèm biểu đồ cột so sánh và ghi rõ seed/số lần lặp (`n_repeats`). (Nếu dùng importance mặc định theo impurity thì chỉ tham khảo và nêu rõ hạn chế thiên vị.) | `permutation_importance.csv` + `docs/report/TV2/charts/feature_importance.png` |
+| Phân tích lỗi (Error analysis) | Thống kê sai sót trên tập Validation/Test theo từng nhóm cụ thể: nhóm lớp thật (`Pass`/`Distinction` vs `Fail`), nhóm tương tác thấp (vd `total_clicks` dưới phân vị 25% hoặc `active_days == 0`), nhóm học viên điểm cao nhưng vẫn trượt hoặc ngược lại. **Ghi rõ số mẫu `n` của từng nhóm** (không kết luận mạnh nếu nhóm nhỏ) | `error_analysis.csv` + nhận xét trong `docs/report/TV2/` |
+| Ngưỡng quyết định | So sánh ngắn gọn ngưỡng mặc định `0.5` với ngưỡng chọn trên Validation (vì tỷ lệ trượt thấp ~19%, ngưỡng `0.5` thường bỏ sót rất nhiều ca trượt). Có thể lưu biểu đồ Precision-Recall curve và F1 theo ngưỡng trên Validation | `threshold_curve_val.csv` + `docs/report/TV2/charts/pr_curve.png` |
 
 ### Nhóm 6. Tái lập và triển khai
 
@@ -82,7 +82,7 @@
 
 ## 4. Schema chuẩn của tệp dự báo bàn giao cho Thành viên 3
 
-Để Thành viên 3 nối trực tiếp với `evidence/TV1/features_labels.csv` và `evidence/TV1/rf_predictions.csv`, hai tệp `dt_predictions.csv` và `rf_mt_predictions.csv` phải giữ đúng 8 cột sau (lọc `split` trong `{Validation, Test}`, tổng `1.298` dòng):
+Để Thành viên 3 nối trực tiếp với `data/processed/features_labels.csv` và `evidence/TV1/rf_predictions.csv`, hai tệp `dt_predictions.csv` và `rf_mt_predictions.csv` phải giữ đúng 8 cột sau (lọc `split` trong `{Validation, Test}`, tổng `1.298` dòng):
 
 ```text
 code_module,code_presentation,id_student,split,id_assessment,p_fail,pred_fail,pred_score
@@ -96,6 +96,8 @@ code_module,code_presentation,id_student,split,id_assessment,p_fail,pred_fail,pr
 ---
 
 ## 5. Cấu trúc thư mục đầu ra đề xuất cho Thành viên 2
+
+Sơ đồ dưới đây ghi lại cấu trúc bàn giao ban đầu. Xem [README](../README.md) để biết vị trí hiện tại của mã nguồn và tài liệu.
 
 ```text
 ML_BCCK/
@@ -118,7 +120,7 @@ ML_BCCK/
 │       └── models/
 │           ├── dt_multitask.joblib
 │           └── rf_multitask.joblib
-└── report/
+└── docs/report/
     └── TV2/
         ├── Report_ThanhVien2.md        (báo cáo phần thuật toán, sơ đồ, thực nghiệm TV2)
         ├── Chuong_3_Mo_hinh_trien_khai.md

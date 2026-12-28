@@ -75,4 +75,4 @@ Có thể phát cờ cảnh báo khi `p_fail` đạt hoặc vượt ngưỡng đ
 
 **Hạn chế và hướng cải thiện.** Chia sẻ cấu trúc không bảo đảm cải thiện cả hai nhiệm vụ; một phép chia tốt cho lớp trượt có thể không tốt cho dự báo điểm. Cần báo cáo riêng F1 và MAE, kiểm tra ảnh hưởng của trọng số nhiệm vụ và đối chiếu với hai rừng độc lập. Ngoài ra, cần kiểm tra hiệu chỉnh xác suất trước khi sử dụng `p_fail` như một xác suất rủi ro trong thực tế, và kiểm chứng trên các đợt hoặc học phần khác trước khi mở rộng phạm vi áp dụng.
 
-*Nguồn đối chiếu trong dự án: [Mẫu báo cáo cuối kỳ](../docs/TEMPLATE_BCCK.pdf) · [Báo cáo dữ liệu và đối chứng](TV1/Report_ThanhVien1.md) · [Mô tả mô hình triển khai](TV2/Chuong_3_Mo_hinh_trien_khai.md) · [Mã cây và rừng đa nhiệm](../evidence/TV2/multitask_tree.py).*
+*Nguồn đối chiếu trong dự án: [Mẫu báo cáo cuối kỳ](../TEMPLATE_BCCK.pdf) · [Báo cáo dữ liệu và đối chứng](TV1/Report_ThanhVien1.md) · [Mô tả mô hình triển khai](TV2/Chuong_3_Mo_hinh_trien_khai.md) · [Mã cây và rừng đa nhiệm](../../src/multitask_tree.py).*

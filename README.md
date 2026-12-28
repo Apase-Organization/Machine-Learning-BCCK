@@ -1,46 +1,41 @@
 # Learning Radar — Báo cáo cuối kỳ
 
-**Báo cáo đầy đủ:** [Word](report/Bao_cao_Learning_Radar.docx) · [Markdown](report/Bao_cao_Learning_Radar.md)
-
-**Bắt đầu ở đây:** [Mẫu báo cáo](docs/TEMPLATE_BCCK.pdf) · [Phân công](docs/Learning_Radar.md) · [Chương 3 và hình kiến trúc](report/TV2/Chuong_3_Mo_hinh_trien_khai.md)
+**Báo cáo đầy đủ:** [Word](docs/report/Bao_cao_Learning_Radar.docx) · [Markdown](docs/report/Bao_cao_Learning_Radar.md)
 
 | Thư mục | Nội dung |
 |---|---|
-| `docs/` | Mẫu, phân công và ghi chú phương pháp |
-| `data/oulad/` | CSV gốc OULAD |
-| `evidence/TV1/` | Notebook dữ liệu, bảng nhãn và dự báo RF độc lập |
-| `evidence/TV2/` | Mã, notebook, dự báo, log tinh chỉnh và mô hình đa nhiệm |
-| `report/TV1/` | [Báo cáo dữ liệu và đối chứng](report/TV1/Report_ThanhVien1.md) |
-| `report/TV2/architecture/` | Hình Chương 3: luồng dữ liệu, rừng đa nhiệm, cây chạy tay. Dùng PNG để ghép báo cáo, SVG nếu cần phóng to hoặc chỉnh bố cục. |
-| `report/TV2/charts/` | Biểu đồ và hình phân tích thực nghiệm |
-| `report/TV3/` | Vị trí dự kiến cho phần tổng hợp đánh giá và demo |
+| [`src/`](src/) | Mã Python: [cây và rừng đa nhiệm](src/multitask_tree.py), [huấn luyện cơ sở](src/run_tv2.py), tối ưu v2/v3 và tạo biểu đồ |
+| [`src/notebooks/`](src/notebooks/) | Notebook tiền xử lý OULAD (TV1) và thực nghiệm (TV2) |
+| [`data/oulad/`](data/oulad/) | CSV gốc OULAD |
+| [`data/processed/`](data/processed/) | Bảng đặc trưng và nhãn dùng cho thực nghiệm |
+| [`docs/`](docs/) | [Mẫu báo cáo](docs/TEMPLATE_BCCK.pdf), [phân công](docs/Learning_Radar.md), báo cáo và hình minh họa |
+| [`evidence/`](evidence/) | Kết quả thực nghiệm đã lưu: dự báo, chỉ số, metadata và mô hình |
 
-## Bàn giao cho thành viên 3
+## Bàn giao đánh giá
 
-Lấy nhãn thật từ `evidence/TV1/features_labels.csv`. Nối `evidence/TV1/rf_predictions.csv`, `evidence/TV2/dt_predictions.csv` và `evidence/TV2/rf_mt_v2_predictions.csv` theo `code_module`, `code_presentation`, `id_student`, `split`. So sánh trên 826 mẫu Test; tính Dummy từ Train. Track B dùng bộ đặc trưng mở rộng nên trình bày riêng.
+Lấy nhãn thật từ `data/processed/features_labels.csv`. Nối `evidence/TV1/rf_predictions.csv`, `evidence/TV2/predictions/dt_predictions.csv` và `evidence/TV2/predictions/rf_mt_v2_predictions.csv` theo `code_module`, `code_presentation`, `id_student`, `split`. So sánh trên 826 mẫu Test; tính Dummy từ Train. Track B dùng bộ đặc trưng mở rộng nên trình bày riêng.
 
 ## Chạy lại
 
-Tệp `data/oulad/studentVle.csv` không được lưu trong Git vì vượt giới hạn kích thước của GitHub. Tải [bộ dữ liệu OULAD](https://www.kaggle.com/datasets/mexwell/open-university-learning-analytics) và giải nén `studentVle.csv` vào `data/oulad/` nếu cần chạy lại phần chuẩn bị dữ liệu hoặc tối ưu v3.
+Từ thư mục gốc của dự án, cài thư viện bằng `python -m pip install -r requirements.txt`. Để tạo lại dữ liệu đầu vào hoặc chạy v3, tải [OULAD](https://www.kaggle.com/datasets/mexwell/open-university-learning-analytics) và đặt `studentVle.csv` vào `data/oulad/`. Tệp này không được lưu trong Git vì vượt giới hạn GitHub.
 
-Từ `ML_BCCK/`, cài thư viện với `python -m pip install -r evidence/TV2/requirements.txt`. Mở `evidence/TV1/Thanh_vien_1.ipynb` trong Jupyter; chạy với thư mục làm việc `evidence/TV1/` để kết quả CSV ở đúng chỗ. Notebook lưu bản mới của `weekly.png` tại thư mục làm việc; nếu muốn cập nhật bản chèn trong báo cáo, chép nó sang `report/TV1/`.
+Nếu cần tạo lại bảng đặc trưng và kết quả đối chứng, mở `src/notebooks/Thanh_vien_1.ipynb` và chạy toàn bộ notebook. Notebook lưu bảng đặc trưng vào `data/processed/`, kết quả đối chứng vào `evidence/TV1/` và hình tuần vào `docs/report/TV1/`. Sau đó chạy từ thư mục gốc:
 
 ```bash
-python evidence/TV2/multitask_tree.py
-python evidence/TV2/run_tv2.py
-python evidence/TV2/optimize_tv2.py
-python evidence/TV2/optimize_round3.py
-python evidence/TV2/generate_charts.py
+python src/multitask_tree.py
+python src/run_tv2.py
+python src/optimize_tv2.py
+python src/optimize_round3.py
+python src/generate_charts.py
 ```
 
-Các script huấn luyện ghi đè kết quả cùng tên. Chỉ cần các CSV đã bàn giao nếu mục đích là tổng hợp báo cáo. Metadata lưu với kết quả gốc; các chỉnh sửa bố cục sau đó không thay đổi kết quả đã lưu.
+Các script huấn luyện ghi đè kết quả cùng tên. Nếu chỉ đọc hoặc tổng hợp báo cáo, dùng các CSV đã lưu; không cần huấn luyện lại. Metadata gốc được giữ nguyên kể cả khi có đường dẫn của cấu trúc cũ.
 
-Tạo lại hình kiến trúc bằng Graphviz (không cần huấn luyện lại):
+Tạo lại hình kiến trúc bằng Graphviz:
 
 ```bash
-for src in report/TV2/architecture/*.dot; do
+for src in docs/report/TV2/architecture/*.dot; do
   dot -Tsvg "$src" -o "${src%.dot}.svg"
   dot -Gdpi=180 -Tpng "$src" -o "${src%.dot}.png"
 done
 ```
-# Machine-Learning-BCCK

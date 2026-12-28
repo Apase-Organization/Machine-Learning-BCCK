@@ -40,11 +40,11 @@ from sklearn.metrics import (
 
 from multitask_tree import MultiTaskDecisionTree, MultiTaskRandomForest, _Node
 
-BASE_DIR = Path(__file__).resolve().parents[2]  # ML_BCCK/
+BASE_DIR = Path(__file__).resolve().parents[1]  # ML_BCCK/
 TV1_DIR = BASE_DIR / "evidence" / "TV1"
 TV2_DIR = BASE_DIR / "evidence" / "TV2"
 MODELS_DIR = TV2_DIR / "models"
-REPORT_DIR = BASE_DIR / "report" / "TV2" / "charts"
+REPORT_DIR = BASE_DIR / "docs" / "report" / "TV2" / "charts"
 
 KEYS = ["code_module", "code_presentation", "id_student"]
 FEATURES = ["active_days", "total_clicks", "clicks_w1", "clicks_w2", "clicks_w3", "clicks_w4"]
@@ -269,11 +269,11 @@ def plot_pr_and_threshold(
 
 
 def main() -> None:
-    TV2_DIR.mkdir(parents=True, exist_ok=True)
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    for folder in ("metrics", "predictions", "tuning", "diagnostics", "metadata", "models"):
+        (TV2_DIR / folder).mkdir(parents=True, exist_ok=True)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
-    fl_path = TV1_DIR / "features_labels.csv"
+    fl_path = BASE_DIR / "data" / "processed" / "features_labels.csv"
     tv1_pred_path = TV1_DIR / "rf_predictions.csv"
     df = pd.read_csv(fl_path)
     tv1_pred = pd.read_csv(tv1_pred_path)
@@ -289,7 +289,7 @@ def main() -> None:
     # 1. Data summary JSON
     p1_tr = float(yc_tr.mean())
     data_summary = {
-        "input_file": "evidence/TV1/features_labels.csv",
+        "input_file": "data/processed/features_labels.csv",
         "input_sha256": sha256_file(fl_path),
         "tv1_predictions_sha256": sha256_file(tv1_pred_path),
         "n_total": int(len(df)),
@@ -327,7 +327,7 @@ def main() -> None:
                 "max": float(sc.max()),
             },
         }
-    (TV2_DIR / "data_summary.json").write_text(json.dumps(data_summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (TV2_DIR / "metadata" / "data_summary.json").write_text(json.dumps(data_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # 2. Tuning Grid Search on Validation (both DT multi-task & RF multi-task)
     tuning_rows = []
@@ -426,7 +426,7 @@ def main() -> None:
     tuning_df = pd.DataFrame(tuning_rows).sort_values(
         ["model_family", "val_f1", "val_mae"], ascending=[True, False, True]
     ).reset_index(drop=True)
-    tuning_df.to_csv(TV2_DIR / "tuning_results.csv", index=False)
+    tuning_df.to_csv(TV2_DIR / "tuning" / "tuning_results.csv", index=False)
 
     # Pick winners per family strictly on Validation (F1 desc, MAE asc)
     best_dt_row = tuning_df.query("model_family == 'DT_multitask'").iloc[0]
@@ -456,7 +456,7 @@ def main() -> None:
             "val_f1": mv["f1"], "val_pr_auc": mv["pr_auc"], "val_mae": mv["mae"],
             "test_f1": mt["f1"], "test_recall": mt["recall"], "test_pr_auc": mt["pr_auc"], "test_mae": mt["mae"],
         })
-    pd.DataFrame(weight_rows).to_csv(TV2_DIR / "weight_ablation.csv", index=False)
+    pd.DataFrame(weight_rows).to_csv(TV2_DIR / "diagnostics" / "weight_ablation.csv", index=False)
 
     # 4. Save predictions (exact 8-column schema matching TV1)
     def make_pred_df(model, thr: float) -> pd.DataFrame:
@@ -473,8 +473,8 @@ def main() -> None:
 
     dt_pred_df = make_pred_df(best_dt, best_dt_thr)
     rf_pred_df = make_pred_df(best_rf, best_rf_thr)
-    dt_pred_df.to_csv(TV2_DIR / "dt_predictions.csv", index=False)
-    rf_pred_df.to_csv(TV2_DIR / "rf_mt_predictions.csv", index=False)
+    dt_pred_df.to_csv(TV2_DIR / "predictions" / "dt_predictions.csv", index=False)
+    rf_pred_df.to_csv(TV2_DIR / "predictions" / "rf_mt_predictions.csv", index=False)
 
     # 5. Metrics summary (Dummy baseline, TV1 RF separate, DT multitask, RF multitask) across splits
     metrics_rows = []
@@ -524,7 +524,7 @@ def main() -> None:
     add_row("RF_multitask_thr0.5", "Test", compute_metrics(yc_te, pf_te_rf, yr_te, sc_te_rf, 0.5))
 
     metrics_df = pd.DataFrame(metrics_rows)
-    metrics_df.to_csv(TV2_DIR / "metrics_summary.csv", index=False)
+    metrics_df.to_csv(TV2_DIR / "metrics" / "metrics_summary.csv", index=False)
 
     # 6. Multi-seed stability check for winning RF_multitask config
     ms_rows = []
@@ -553,13 +553,13 @@ def main() -> None:
         mean_row[col] = float(ms_df[col].mean())
         std_row[col] = float(ms_df[col].std(ddof=1))
     ms_out = pd.concat([ms_df, pd.DataFrame([mean_row, std_row])], ignore_index=True)
-    ms_out.to_csv(TV2_DIR / "multiseed_results.csv", index=False)
+    ms_out.to_csv(TV2_DIR / "diagnostics" / "multiseed_results.csv", index=False)
 
     # 7. Permutation importance on Validation (RF_multitask)
     imp_df = permutation_importance_mt(
         best_rf, X_va, yc_va, yr_va, FEATURES, best_rf_thr, n_repeats=25, seed=MAIN_SEED
     )
-    imp_df.to_csv(TV2_DIR / "permutation_importance.csv", index=False)
+    imp_df.to_csv(TV2_DIR / "diagnostics" / "permutation_importance.csv", index=False)
 
     # 8. Error analysis on Test (RF_multitask)
     te_eval = test_df.copy()
@@ -598,7 +598,7 @@ def main() -> None:
             "mean_score": float(gdf["score"].mean()),
             "mean_pred_score": float(gdf["pred_score"].mean()),
         })
-    pd.DataFrame(err_rows).to_csv(TV2_DIR / "error_analysis.csv", index=False)
+    pd.DataFrame(err_rows).to_csv(TV2_DIR / "diagnostics" / "error_analysis.csv", index=False)
 
     # 9. Figures in report/TV2/charts/
     plot_tree_diagram(best_dt, FEATURES, REPORT_DIR / "tree_diagram.png", max_depth=3)
@@ -606,7 +606,7 @@ def main() -> None:
     curve_df = plot_pr_and_threshold(
         yc_va, pf_va_rf, best_rf_thr, tv1_val_m["p_fail"].to_numpy(), REPORT_DIR / "pr_curve.png"
     )
-    curve_df.to_csv(TV2_DIR / "threshold_curve_val.csv", index=False)
+    curve_df.to_csv(TV2_DIR / "diagnostics" / "threshold_curve_val.csv", index=False)
 
     # 10. Save models via joblib + metadata
     dt_bundle = {
@@ -651,7 +651,7 @@ def main() -> None:
         },
         "seeds": {"main_seed": MAIN_SEED, "multi_seeds": MULTI_SEEDS},
         "code_hashes_sha256": {
-            "multitask_tree.py": sha256_file(TV2_DIR / "multitask_tree.py"),
+            "multitask_tree.py": sha256_file(Path(__file__).with_name("multitask_tree.py")),
             "run_tv2.py": sha256_file(Path(__file__)),
         },
         "data_hashes_sha256": {
@@ -682,7 +682,7 @@ def main() -> None:
             "selection_metric": "Validation F1 (fail=1) desc, tie-break MAE asc",
         },
     }
-    (TV2_DIR / "run_metadata.json").write_text(json.dumps(run_meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    (TV2_DIR / "metadata" / "run_metadata.json").write_text(json.dumps(run_meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     req_lines = [
         f"numpy=={np.__version__}",
@@ -691,7 +691,7 @@ def main() -> None:
         f"matplotlib=={matplotlib.__version__}",
         f"joblib=={joblib.__version__}",
     ]
-    (TV2_DIR / "requirements.txt").write_text("\n".join(req_lines) + "\n", encoding="utf-8")
+    (BASE_DIR / "requirements.txt").write_text("\n".join(req_lines) + "\n", encoding="utf-8")
 
     print("=== TV2 EXPERIMENT COMPLETE ===")
     print("Winning DT:", best_dt_key, f"thr={best_dt_thr:.4f}")

@@ -1,0 +1,4 @@
+code_module,code_presentation,id_assessment,assessment_type,date,weight,split
+EEE,2013J,30709,TMA,33.0,16.0,Train
+EEE,2014B,30714,TMA,33.0,16.0,Validation
+EEE,2014J,30719,TMA,33.0,16.0,Test

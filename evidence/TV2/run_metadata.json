@@ -1,0 +1,73 @@
+{
+  "timestamp_utc": "2026-12-25T07:22:48.147932+00:00",
+  "python_version": "3.12.14",
+  "platform": "Linux-7.3.6-100.fc43.x86_64-x86_64-with-glibc2.42",
+  "libraries": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0"
+  },
+  "seeds": {
+    "main_seed": 42,
+    "multi_seeds": [
+      0,
+      1,
+      2,
+      42,
+      100
+    ]
+  },
+  "code_hashes_sha256": {
+    "multitask_tree.py": "e8ed5762ea68a24e7f9895439dd0d10839648ba664b6d99fcfe799e8dcd5053a",
+    "run_tv2.py": "4e8268dcead9ec07f870a1f871abd87fc8df5e835380e1d80f4b7421ae7a5a09"
+  },
+  "data_hashes_sha256": {
+    "features_labels.csv": "7c06520f925308c6b17e0e20aabe12b92a3ec76cee5d48505695c3dc74a4eda3",
+    "tv1_rf_predictions.csv": "c904df739b9240d521ca604ce6dc653631e05fff4b7a639658539512f40f9936"
+  },
+  "selected_models": {
+    "DT_multitask": {
+      "params": {
+        "max_depth": 3,
+        "min_samples_split": 2,
+        "min_samples_leaf": 10,
+        "w_clf": 0.5,
+        "w_reg": 0.5,
+        "random_state": 42
+      },
+      "threshold": 0.1984732824427481,
+      "train_time_sec": 0.003908467000655946,
+      "model_size_bytes": 2923
+    },
+    "RF_multitask": {
+      "params": {
+        "n_estimators": 30,
+        "max_depth": 4,
+        "min_samples_split": 2,
+        "min_samples_leaf": 10,
+        "max_features": 3,
+        "bootstrap": true,
+        "max_samples": null,
+        "w_clf": 0.5,
+        "w_reg": 0.5,
+        "class_weight": null,
+        "random_state": 42,
+        "criterion": "weighted_normalized_gini_mse"
+      },
+      "threshold": 0.23016044744340172,
+      "train_time_sec": 0.1190358620006009,
+      "predict_time_val_test_sec": 0.02973742299946025,
+      "predict_ms_per_sample": 0.022910187210678157,
+      "model_size_bytes": 107185
+    }
+  },
+  "tuning_summary": {
+    "method": "grid_search_on_fixed_temporal_validation",
+    "total_configs_evaluated": 20,
+    "dt_configs": 12,
+    "rf_configs": 8,
+    "selection_metric": "Validation F1 (fail=1) desc, tie-break MAE asc"
+  }
+}

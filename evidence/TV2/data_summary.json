@@ -1,0 +1,91 @@
+{
+  "input_file": "evidence/TV1/features_labels.csv",
+  "input_sha256": "7c06520f925308c6b17e0e20aabe12b92a3ec76cee5d48505695c3dc74a4eda3",
+  "tv1_predictions_sha256": "c904df739b9240d521ca604ce6dc653631e05fff4b7a639658539512f40f9936",
+  "n_total": 2047,
+  "n_features": 6,
+  "features": [
+    "active_days",
+    "total_clicks",
+    "clicks_w1",
+    "clicks_w2",
+    "clicks_w3",
+    "clicks_w4"
+  ],
+  "split_strategy": "temporal_by_presentation (2013J=Train, 2014B=Validation, 2014J=Test; no random k-fold, no stratify)",
+  "preprocessing": {
+    "missing_values_in_features_labels": 0,
+    "encoding": "none (all 6 features are numeric)",
+    "scaling": "none for tree inputs; gini_scale & mse_scale computed on Train root only",
+    "oversampling": "none (no SMOTE)"
+  },
+  "train_normalization_scales": {
+    "gini_scale": 0.3072864397746171,
+    "mse_scale": 164.11460585631755
+  },
+  "splits": {
+    "Train": {
+      "code_presentation": [
+        "2013J"
+      ],
+      "id_assessment": [
+        30709
+      ],
+      "n_samples": 749,
+      "fail_0": 607,
+      "fail_1": 142,
+      "fail_rate": 0.18958611481975968,
+      "score_stats": {
+        "mean": 84.40053404539385,
+        "std": 12.819282757221691,
+        "min": 26.0,
+        "q25": 79.0,
+        "median": 88.0,
+        "q75": 93.0,
+        "max": 100.0
+      }
+    },
+    "Validation": {
+      "code_presentation": [
+        "2014B"
+      ],
+      "id_assessment": [
+        30714
+      ],
+      "n_samples": 472,
+      "fail_0": 357,
+      "fail_1": 115,
+      "fail_rate": 0.24364406779661016,
+      "score_stats": {
+        "mean": 86.58262711864407,
+        "std": 12.222006668767916,
+        "min": 30.0,
+        "q25": 83.0,
+        "median": 90.0,
+        "q75": 95.0,
+        "max": 100.0
+      }
+    },
+    "Test": {
+      "code_presentation": [
+        "2014J"
+      ],
+      "id_assessment": [
+        30719
+      ],
+      "n_samples": 826,
+      "fail_0": 681,
+      "fail_1": 145,
+      "fail_rate": 0.17554479418886199,
+      "score_stats": {
+        "mean": 87.60532687651332,
+        "std": 11.355593285369073,
+        "min": 18.0,
+        "q25": 83.0,
+        "median": 91.0,
+        "q75": 96.0,
+        "max": 100.0
+      }
+    }
+  }
+}

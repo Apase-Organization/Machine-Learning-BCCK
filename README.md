@@ -9,7 +9,7 @@
 | [`data/oulad/`](data/oulad/) | CSV gốc OULAD |
 | [`data/processed/`](data/processed/) | Bảng đặc trưng và nhãn dùng cho thực nghiệm |
 | [`docs/`](docs/) | [Mẫu báo cáo](docs/TEMPLATE_BCCK.pdf), [phân công](docs/Learning_Radar.md), báo cáo và hình minh họa |
-| [`evidence/`](evidence/) | Kết quả thực nghiệm đã lưu: dự báo, chỉ số, metadata và mô hình |
+| [`evidence/`](evidence/) | Kết quả thực nghiệm đã lưu; xem [hướng dẫn đọc kết quả TV2](evidence/TV2/README.md) |
 
 ## Bàn giao đánh giá
 

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" width="1120" height="390" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="390" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">
+    Kiến trúc Quy trình Huấn luyện &amp; Tối ưu — Learning Radar (TV1 → TV2 → TV3)
+  </text>
+  <text x="560" y="55" text-anchor="middle" font-size="12" fill="#475569">
+    Học phần EEE (OULAD) • Mốc dự báo: hết tuần 4 (ngày 0–27) • Bài mục tiêu: TMA hạn ngày 33 (trọng số 16%)
+  </text>
+
+  <!-- Stage 1: TV1 Data -->
+  <g filter="url(#sh)">
+    <rect x="28" y="88" width="215" height="225" rx="10" fill="#ffffff" stroke="#6356ad" stroke-width="2"/>
+    <rect x="28" y="88" width="215" height="36" rx="10" fill="#6356ad"/>
+    <rect x="28" y="112" width="215" height="12" fill="#6356ad"/>
+    <text x="135" y="111" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#ffffff">TV1 · Dữ liệu &amp; Đối chứng</text>
+  </g>
+  <text x="42" y="148" font-size="11" fill="#1e293b">• Đăng ký EEE: <tspan font-weight="bold">2.934</tspan> lượt</text>
+  <text x="42" y="168" font-size="11" fill="#1e293b">• Loại Withdrawn: <tspan font-weight="bold">722</tspan></text>
+  <text x="42" y="188" font-size="11" fill="#1e293b">• Loại thiếu điểm: <tspan font-weight="bold">165</tspan></text>
+  <text x="42" y="208" font-size="11" fill="#1e293b">• Giữ đủ 2 nhãn: <tspan font-weight="bold">2.047</tspan> mẫu</text>
+  <line x1="42" y1="220" x2="229" y2="220" stroke="#e2e8f0"/>
+  <text x="42" y="240" font-size="10.8" fill="#334155">Train (2013J): <tspan font-weight="bold">749</tspan> (fail 19,0%)</text>
+  <text x="42" y="258" font-size="10.8" fill="#334155">Val (2014B):   <tspan font-weight="bold">472</tspan> (fail 24,4%)</text>
+  <text x="42" y="276" font-size="10.8" fill="#334155">Test (2014J):  <tspan font-weight="bold">826</tspan> (fail 17,6%)</text>
+  <text x="42" y="298" font-size="10.5" fill="#6356ad" font-weight="bold">Đối chứng: 2 RF độc lập</text>
+
+  <!-- Arrow 1 -->
+  <line x1="243" y1="200" x2="279" y2="200" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: TV2 Core Algorithm -->
+  <g filter="url(#sh)">
+    <rect x="285" y="88" width="250" height="225" rx="10" fill="#ffffff" stroke="#176778" stroke-width="2"/>
+    <rect x="285" y="88" width="250" height="36" rx="10" fill="#176778"/>
+    <rect x="285" y="112" width="250" height="12" fill="#176778"/>
+    <text x="410" y="111" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#ffffff">TV2 · Cây &amp; Rừng Đa nhiệm</text>
+  </g>
+  <text x="299" y="148" font-size="11" fill="#1e293b">Tiêu chí chia nút (chỉ fit từ Train):</text>
+  <rect x="299" y="158" width="222" height="36" rx="6" fill="#eef6f7" stroke="#b6d6dc"/>
+  <text x="410" y="174" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#176778">w_clf·(ΔGini / 0,3073)</text>
+  <text x="410" y="188" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#176778">+ w_reg·(ΔMSE / 164,11)</text>
+  <text x="299" y="216" font-size="10.8" fill="#1e293b">• Mỗi lá trả đồng thời:</text>
+  <text x="310" y="234" font-size="10.8" fill="#334155">1. p_fail ∈ [0, 1] (phân loại)</text>
+  <text x="310" y="252" font-size="10.8" fill="#334155">2. pred_score ∈ [0, 100] (hồi quy)</text>
+  <text x="299" y="276" font-size="10.8" fill="#1e293b">• Bootstrap + chọn ngẫu nhiên mf</text>
+  <text x="299" y="295" font-size="10.8" fill="#176778" font-weight="bold">• Lưu OOB + kiểm tra 5 seed</text>
+
+  <!-- Arrow 2 -->
+  <line x1="535" y1="200" x2="571" y2="200" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: 3 Optimization Rounds -->
+  <g filter="url(#sh)">
+    <rect x="577" y="88" width="265" height="225" rx="10" fill="#ffffff" stroke="#df7326" stroke-width="2"/>
+    <rect x="577" y="88" width="265" height="36" rx="10" fill="#df7326"/>
+    <rect x="577" y="112" width="265" height="12" fill="#df7326"/>
+    <text x="709" y="111" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#ffffff">Quá trình Tối ưu 3 Round</text>
+  </g>
+  <rect x="592" y="138" width="235" height="44" rx="6" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="602" y="155" font-size="10.6" font-weight="bold" fill="#9a3412">Round 1 (20 cấu hình · 6 feature)</text>
+  <text x="602" y="172" font-size="10.2" fill="#334155">DT d3 vs RF 30 cây → F1=0,373 | PR=0,295</text>
+
+  <rect x="592" y="191" width="235" height="48" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="602" y="208" font-size="10.6" font-weight="bold" fill="#9a3412">Round 2 (171 cấu hình · 6 feature)</text>
+  <text x="602" y="224" font-size="10.2" fill="#334155">60 cây, d4, l10, mf3 → 5-seed F1=0,376</text>
+  <text x="602" y="235" font-size="9.6" fill="#64748b">PR-AUC ổn định: std giảm 0,009 → 0,005</text>
+
+  <rect x="592" y="248" width="235" height="52" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="602" y="265" font-size="10.6" font-weight="bold" fill="#92400e">Round 3 (280 cấu hình · 2 Track)</text>
+  <text x="602" y="281" font-size="10.1" fill="#334155">Track A (6f): chạm trần (5-seed F1=0,371)</text>
+  <text x="602" y="294" font-size="10.1" fill="#15803d" font-weight="bold">Track B (+pre_course): PR=0,334 | F1=0,382</text>
+
+  <!-- Arrow 3 -->
+  <line x1="842" y1="200" x2="878" y2="200" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Outputs & TV3 -->
+  <g filter="url(#sh)">
+    <rect x="884" y="88" width="208" height="225" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="884" y="88" width="208" height="36" rx="10" fill="#0284c7"/>
+    <rect x="884" y="112" width="208" height="12" fill="#0284c7"/>
+    <text x="988" y="111" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#ffffff">Bàn giao &amp; TV3 Đánh giá</text>
+  </g>
+  <text x="898" y="148" font-size="10.8" fill="#1e293b">• Tệp dự báo 1.298 dòng</text>
+  <text x="908" y="165" font-size="10.1" fill="#475569">(schema khớp 100% TV1)</text>
+  <text x="898" y="188" font-size="10.8" fill="#1e293b">• 471 cấu hình tuning CSV</text>
+  <text x="898" y="208" font-size="10.8" fill="#1e293b">• Models joblib (4 phiên bản)</text>
+  <text x="898" y="228" font-size="10.8" fill="#1e293b">• Metadata, SHA-256, OOB</text>
+  <text x="898" y="248" font-size="10.8" fill="#1e293b">• Permutation importance</text>
+  <text x="898" y="268" font-size="10.8" fill="#1e293b">• Error analysis &amp; Calibration</text>
+  <text x="898" y="294" font-size="10.5" fill="#0284c7" font-weight="bold">→ TV3: Bảng cuối &amp; Demo</text>
+
+  <!-- Bottom note -->
+  <rect x="28" y="330" width="1064" height="40" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="560" y="354" text-anchor="middle" font-size="11.3" fill="#312e81">
+    Kỷ luật thực nghiệm: Mọi siêu tham số, scale Gini/MSE, và ngưỡng cảnh báo đều chọn trên Train/Validation (2013J/2014B).
+    Tập Test (2014J) chỉ được đánh giá sau khi chốt cấu hình.
+  </text>
+</svg>

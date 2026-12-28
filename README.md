@@ -1,5 +1,7 @@
 # Learning Radar — Báo cáo cuối kỳ
 
+**Báo cáo đầy đủ:** [Word](report/Bao_cao_Learning_Radar.docx) · [Markdown](report/Bao_cao_Learning_Radar.md)
+
 **Bắt đầu ở đây:** [Mẫu báo cáo](docs/TEMPLATE_BCCK.pdf) · [Phân công](docs/Learning_Radar.md) · [Chương 3 và hình kiến trúc](report/TV2/Chuong_3_Mo_hinh_trien_khai.md)
 
 | Thư mục | Nội dung |
@@ -18,6 +20,8 @@
 Lấy nhãn thật từ `evidence/TV1/features_labels.csv`. Nối `evidence/TV1/rf_predictions.csv`, `evidence/TV2/dt_predictions.csv` và `evidence/TV2/rf_mt_v2_predictions.csv` theo `code_module`, `code_presentation`, `id_student`, `split`. So sánh trên 826 mẫu Test; tính Dummy từ Train. Track B dùng bộ đặc trưng mở rộng nên trình bày riêng.
 
 ## Chạy lại
+
+Tệp `data/oulad/studentVle.csv` không được lưu trong Git vì vượt giới hạn kích thước của GitHub. Tải [bộ dữ liệu OULAD](https://www.kaggle.com/datasets/mexwell/open-university-learning-analytics) và giải nén `studentVle.csv` vào `data/oulad/` nếu cần chạy lại phần chuẩn bị dữ liệu hoặc tối ưu v3.
 
 Từ `ML_BCCK/`, cài thư viện với `python -m pip install -r evidence/TV2/requirements.txt`. Mở `evidence/TV1/Thanh_vien_1.ipynb` trong Jupyter; chạy với thư mục làm việc `evidence/TV1/` để kết quả CSV ở đúng chỗ. Notebook lưu bản mới của `weekly.png` tại thư mục làm việc; nếu muốn cập nhật bản chèn trong báo cáo, chép nó sang `report/TV1/`.
 

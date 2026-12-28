@@ -1,0 +1,19 @@
+digraph Data {
+  graph [bgcolor="#f8fafc", pad=.25, nodesep=.35, ranksep=.32, label="Learning Radar · Luồng dữ liệu", labelloc=t, fontsize=21, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", color="#6356ad", fillcolor=white, fontname="DejaVu Sans", fontsize=12, margin=".17,.10"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  vle [label="Nhật ký tương tác\nstudentVle.csv"];
+  raw [label="Kết quả môn và bài đánh giá\nstudentInfo · assessments · studentAssessment"];
+  x [label="6 đặc trưng tương tác\nChỉ lấy ngày 0–27"];
+  y [label="2 nhãn: trượt cuối môn và điểm TMA\nBài mục tiêu đến hạn ngày 33"];
+  joined [label="Ghép theo học viên và đợt mở\n2.047 mẫu EEE đủ 2 nhãn", color="#176778", fillcolor="#eef6f7"];
+  tr [label="Train · 2013J · 749 mẫu\nHuấn luyện mô hình"];
+  va [label="Validation · 2014B · 472 mẫu\nChọn cấu hình và ngưỡng"];
+  te [label="Test · 2014J · 826 mẫu\nĐánh giá cấu hình đã chốt"];
+  {rank=same; vle; raw}
+  {rank=same; x; y}
+  {rank=same; tr; va; te}
+  vle -> x -> joined;
+  raw -> y -> joined;
+  joined -> {tr va te};
+}

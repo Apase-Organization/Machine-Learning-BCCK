@@ -1,0 +1,19 @@
+digraph Forest {
+  graph [bgcolor="#f8fafc", pad=.25, nodesep=.35, ranksep=.36, label="Learning Radar · Random Forest đa nhiệm", labelloc=t, fontsize=21, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", color="#6356ad", fillcolor=white, fontname="DejaVu Sans", fontsize=12, margin=".17,.10"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  tr [label="Train gốc: X và hai nhãn\nTính chuẩn Gini và MSE một lần"];
+  boot [label="Lấy mẫu bootstrap riêng cho mỗi cây\nDùng chung hai chuẩn từ Train"];
+  trees [label="60 cây đa nhiệm · cấu hình v2\nMỗi nút xét 3 đặc trưng ngẫu nhiên\nTối đa sâu 4 · ít nhất 10 mẫu mỗi lá", color="#176778", fillcolor="#eef6f7"];
+  x [label="Học viên mới\n6 đặc trưng đến ngày 27"];
+  leaf [label="Đi đến một lá trong từng cây\nMỗi lá trả (tỷ lệ trượt, điểm trung bình)"];
+  avg [label="Lấy trung bình riêng cho hai đầu ra", color="#176778", fillcolor="#eef6f7"];
+  p [label="Xác suất trượt ước lượng p\nCảnh báo nếu p ≥ ngưỡng Validation"];
+  s [label="Điểm TMA dự báo\nThang điểm 0–100"];
+  {rank=same; trees; x}
+  {rank=same; p; s}
+  tr -> boot -> trees;
+  trees -> leaf [label="mô hình đã huấn luyện"];
+  x -> leaf [label="suy luận"];
+  leaf -> avg -> {p s};
+}

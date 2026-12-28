@@ -1,0 +1,12 @@
+digraph Toy {
+  graph [bgcolor="#f8fafc", pad=.25, nodesep=.5, ranksep=.4, label="Learning Radar · Ví dụ chạy tay cây đa nhiệm", labelloc=t, fontsize=21, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", color="#6356ad", fillcolor=white, fontname="DejaVu Sans", fontsize=12, margin=".18,.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=11];
+  root [label="Tổng lượt tương tác ≤ 25?\nĐiểm chia chuẩn hóa: 0,9000", color="#176778", fillcolor="#eef6f7"];
+  left [label="Lá trái · A, B\nTỷ lệ trượt: 1,00 · Điểm: 50", color="#176778", fillcolor="#eef6f7"];
+  right [label="Lá phải · C, D\nTỷ lệ trượt: 0,00 · Điểm: 90"];
+  result [label="Mẫu mới: 22 lượt → lá trái\nCảnh báo ở ngưỡng minh họa 0,50 · dự báo 50 điểm", shape=plaintext, style="", fontcolor="#176778"];
+  root -> left [label="Có · mẫu 22 lượt", color="#176778", penwidth=2];
+  root -> right [label="Không"];
+  left -> result [style=invis];
+}

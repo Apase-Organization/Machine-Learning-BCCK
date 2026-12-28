@@ -13,6 +13,10 @@ lang: vi-VN
 | Nhóm thực hiện | [Điền họ tên và MSSV] |
 | Học kỳ / Năm học | [Điền thông tin] |
 
+# TÓM TẮT
+
+Learning Radar sử dụng nhật ký tương tác trong bốn tuần đầu của học phần EEE để dự báo đồng thời nguy cơ trượt cuối môn và điểm bài TMA hạn ngày 33. Dữ liệu OULAD được chia theo đợt mở môn, với **749 mẫu Train, 472 mẫu Validation và 826 mẫu Test**. Mô hình chính là Random Forest đa nhiệm v2 gồm 60 cây, với cấu trúc chia nút dùng chung cho hai nhiệm vụ. Trên Test, mô hình đạt **F1 0,3684** cho lớp trượt và **MAE 8,9423 điểm** cho điểm TMA. Rừng đa nhiệm đáp ứng mục tiêu tạo hai dự báo từ một mô hình, nhưng chưa vượt hai rừng độc lập về F1 hoặc đối chứng trung vị về MAE. Thử nghiệm v3 được trình bày riêng; notebook Colab tái lập cấu hình v2 và xuất các bảng kiểm tra.
+
 # CHƯƠNG 1. GIỚI THIỆU BÀI TOÁN
 
 ## 1.1. Bối cảnh và nhu cầu
@@ -115,7 +119,7 @@ Nhãn chỉ dùng trong huấn luyện, chọn cấu hình/ngưỡng và đánh 
 1. **Tạo mẫu.** Cộng lượt tương tác thành `total_clicks`, `clicks_w1`–`clicks_w4` và đếm `active_days`, giữ đúng quy ước ngày 0–27. Điền 0 cho mẫu đủ nhãn nhưng không có nhật ký trong khoảng quan sát. Ghép nhãn `fail` (`Fail` = 1, `Pass`/`Distinction` = 0) và `score` (0–100); loại `Withdrawn` và bản ghi thiếu điểm khỏi bộ thực nghiệm.
 2. **Huấn luyện cây đa nhiệm.** Tính chuẩn Gini và MSE từ Train. Tại mỗi nút, duyệt trung điểm giữa các giá trị liên tiếp khác nhau của từng đặc trưng được xét. Chọn phép chia hợp lệ có tổng mức giảm Gini/MSE chuẩn hóa lớn nhất. Khi dừng, lưu tỷ lệ trượt và điểm trung bình tại lá.
 3. **Mở rộng thành rừng.** Mỗi cây nhận một mẫu bootstrap lấy từ Train; ở mỗi nút, chỉ xét một tập con đặc trưng chọn ngẫu nhiên. Mọi cây trong rừng dùng chung chuẩn Gini/MSE tính trên Train gốc. Khi suy luận, lấy trung bình riêng cho xác suất và điểm từ các cây.
-4. **Chọn cấu hình và ngưỡng.** Với mỗi cấu hình, chọn ngưỡng tối ưu F1 lớp trượt trên Validation. Xếp cấu hình theo F1 giảm dần, dùng MAE thấp hơn để phá hòa. So sánh chính dùng RF đa nhiệm v2 trên sáu đặc trưng gốc (60 cây, độ sâu tối đa 4, tối thiểu 10 mẫu/lá, xét 3 đặc trưng/nút). Chỉ dùng Test để đo kết quả sau khi chốt.
+4. **Chọn cấu hình và ngưỡng.** Với mỗi cấu hình, chọn ngưỡng tối ưu F1 lớp trượt trên Validation. Trong vòng tối ưu v2, xếp cấu hình theo F1 Validation giảm dần, nếu bằng nhau xét AP giảm dần rồi MAE tăng dần. So sánh chính dùng RF đa nhiệm v2 trên sáu đặc trưng gốc (60 cây, độ sâu tối đa 4, tối thiểu 10 mẫu/lá, xét 3 đặc trưng/nút). Chỉ dùng Test để đo kết quả sau khi chốt.
 
 ## 3.3. Minh họa chạy tay
 
@@ -195,7 +199,11 @@ Thực nghiệm sử dụng OULAD, giới hạn ở học phần EEE. Mỗi mẫ
 | 2014J | Test | 1.188 | 306 | 56 | 826 | 145 |
 | **Tổng** | | **2.934** | **722** | **165** | **2.047** | **402** |
 
-Chia theo đợt thay vì trộn ngẫu nhiên để đánh giá trên một đợt mới hơn. Tập Train dùng để học; Validation dùng để chọn cấu hình và ngưỡng cảnh báo; các số liệu dưới đây là kết quả trên Test với các cấu hình đã lưu. Lớp trượt chiếm 17,55% Test, nên Accuracy không đủ để đánh giá một hệ thống cảnh báo.
+Chia theo đợt thay vì trộn ngẫu nhiên để đánh giá trên một đợt mới hơn. Tập Train dùng để học; Validation dùng để chọn cấu hình và ngưỡng cảnh báo; Test dùng để đánh giá sau khi đã chốt. Lớp trượt chiếm 17,55% Test, nên Accuracy không đủ để đánh giá một hệ thống cảnh báo. Theo [báo cáo TV1](TV1/Report_ThanhVien1.md), mã TMA lần lượt là `30709`, `30714` và `30719` cho 2013J, 2014B và 2014J. Có bốn học viên xuất hiện ở cả Train và Test; đơn vị mẫu là một học viên trong một đợt mở môn, nên đây là đánh giá theo thời gian, không phải đánh giá trên các tập học viên hoàn toàn tách biệt.
+
+**Kiểm tra chất lượng dữ liệu.** TV1 ghi nhận 12.298 bản ghi giống hoàn toàn trong 176.819 dòng tương tác EEE thuộc ngày 0–27. Không có mã phiên truy cập để kết luận các dòng này là lỗi trùng. Quy trình chính giữ nguyên các dòng; một thử nghiệm độ nhạy riêng của hai RF độc lập khi loại dòng giống nhau cho F1 Test 0,3879 thay vì 0,3878, MAE 8,9864 thay vì 8,9922. Quy ước chính không được đổi để giữ tính nhất quán với bảng đặc trưng đã bàn giao.
+
+![Hình 4.1. Lượt tương tác trung bình theo tuần của các mẫu đủ hai nhãn](TV1/weekly.png)
 
 ## 4.2. Cấu hình mô hình và môi trường thực nghiệm
 
@@ -206,7 +214,7 @@ Chia theo đợt thay vì trộn ngẫu nhiên để đánh giá trên một đ�
 | Cây quyết định đa nhiệm | Một cây với tiêu chí chia kết hợp hai nhiệm vụ; làm mốc so sánh với rừng. |
 | RF đa nhiệm v2 – F1 | 60 cây, độ sâu tối đa 4, ít nhất 10 mẫu/lá, xét 3 đặc trưng/nút; trọng số phân loại và hồi quy đều 0,5; không dùng trọng số lớp. Ngưỡng cảnh báo chọn trên Validation là 0,1899. |
 
-So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng đặc trưng thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Báo cáo TV1 ghi Python 3.13.12. [Metadata lượt chạy TV2 cơ sở](../../evidence/TV2/metadata/run_metadata.json) ghi Python 3.12.14 trên Linux x86_64; phiên bản thư viện được lưu trong [`requirements.txt`](../../requirements.txt). [Metadata tối ưu v2](../../evidence/TV2/metadata/optimization_round2_metadata.json) ghi nhận 171 cấu hình được khảo sát và seed 42 cho cấu hình chính. Chưa có thông tin CPU và RAM của lượt chạy gốc.
+So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ dữ liệu. Các cấu hình v3 dùng để khảo sát thêm, trong đó nhánh mở rộng dùng đặc trưng thứ bảy là `pre_course_clicks`. Thực nghiệm dùng Python và Jupyter; NumPy, pandas, scikit-learn và Matplotlib phục vụ xử lý dữ liệu, đối chứng, đánh giá và biểu đồ. Báo cáo TV1 ghi Python 3.13.12. [Metadata lượt chạy TV2 cơ sở](../../evidence/TV2/metadata/run_metadata.json) ghi Python 3.12.14 trên Linux x86_64; phiên bản thư viện được lưu trong [`requirements.txt`](../../requirements.txt). [Metadata tối ưu v2](../../evidence/TV2/metadata/optimization_round2_metadata.json) ghi nhận 171 cấu hình được khảo sát và seed 42 cho cấu hình chính. Chưa có thông tin CPU và RAM của lượt chạy gốc. [Notebook Colab](https://colab.research.google.com/drive/1p_t_-zB5o8U8bb4XixOPT0WZdUKoykbB) chạy trên CPU, tải ZIP OULAD từ [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset), và tái lập kết quả của **cấu hình đã chọn**, không lặp lại quá trình khảo sát 171 cấu hình. Notebook ghi phiên bản Python và thư viện của lượt chạy vào `rf_training_config.csv`. Random Forest không có epoch; quá trình tích lũy từ 1 đến 60 cây được lưu riêng trên Validation với cùng ngưỡng cảnh báo để phục vụ phân tích, không dùng để chọn lại cấu hình.
 
 ## 4.3. Phương pháp đánh giá
 
@@ -233,9 +241,11 @@ So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ d
 | Cây quyết định đa nhiệm | 9,05 | 11,33 | 0,003 |
 | RF đa nhiệm v2 – F1 | 8,94 | **11,12** | **0,040** |
 
-![Hình 4.1. Ma trận nhầm lẫn, ROC và Precision–Recall trên tập Test](TV2/charts/07_confusion_matrices_and_roc_pr.png)
+Notebook Colab tái lập v2 trên Test với **Precision 0,2607; Recall 0,6276; F1 0,3684; AP 0,3089; ROC-AUC 0,6677; MAE 8,9423; RMSE 11,1178; R² 0,0403**. Ma trận nhầm lẫn có 423 dự báo qua đúng, 258 cảnh báo sai, 54 ca trượt bị bỏ sót và 91 cảnh báo đúng. Ba dòng đối chứng trong notebook lấy từ kết quả đã lưu, không huấn luyện lại.
 
-*Hình 4.1 có thêm RF v3 mở rộng; mô hình này không nằm trong so sánh chính vì dùng thêm một đặc trưng.*
+![Hình 4.2. Ma trận nhầm lẫn, ROC và Precision–Recall trên tập Test](TV2/charts/07_confusion_matrices_and_roc_pr.png)
+
+*Hình 4.2 có thêm RF v3 mở rộng; mô hình này không nằm trong so sánh chính vì dùng thêm một đặc trưng.*
 
 ## 4.5. Phân tích và so sánh
 
@@ -243,7 +253,17 @@ So sánh chính giữ nguyên sáu đặc trưng cho các mô hình học từ d
 
 **So với hai RF độc lập và cây đơn.** V2 giảm MAE nhẹ so với hai RF độc lập (8,94 so với 8,99) và có Recall nhỉnh hơn, nhưng F1 và AP thấp hơn. So với cây đa nhiệm đơn, V2 cải thiện F1, AP và MAE, đổi lại Recall giảm nhẹ. Do đó, kết quả ủng hộ việc tập hợp nhiều cây hơn là một cây đơn theo một số chỉ số, nhưng không chứng minh chia sẻ cấu trúc tốt hơn hai rừng độc lập.
 
-**So với các cấu hình khác.** RF v3 cơ sở dùng sáu đặc trưng đạt F1 0,377 và MAE 8,93. Bản v3 mở rộng chọn theo AP đạt AP 0,334, F1 0,382 và MAE 8,99. Bản mở rộng vừa đổi bộ đầu vào vừa dùng tiêu chí chọn cấu hình khác, nên không thể quy phần chênh lệch chỉ cho `pre_course_clicks`.
+**Bảng 4.3. Các cấu hình v3 đã chọn trên Validation, đánh giá trên Test.** Đối chiếu [CSV vòng 3](../../evidence/TV2/metrics/optimization_round3_comparison.csv).
+
+| Cấu hình v3 | Đặc trưng | Tiêu chí chọn | F1 Test | AP Test | MAE Test |
+|---|---:|---|---:|---:|---:|
+| V3 cơ sở | 6 | F1 | 0,3771 | 0,3074 | 8,9302 |
+| V3 mở rộng | 7 | F1 | 0,3762 | 0,3186 | 8,9798 |
+| V3 mở rộng | 7 | AP | 0,3818 | 0,3338 | 8,9870 |
+
+Hai bản mở rộng dùng thêm `pre_course_clicks`. Bản chọn theo AP cải thiện AP so với v2 và hai RF độc lập, nhưng F1 vẫn thấp hơn hai RF độc lập (0,3878). Vì đồng thời đổi bộ đầu vào và quá trình chọn cấu hình, không thể quy chênh lệch chỉ cho đặc trưng mới. V2 vẫn là cấu hình tái lập chính trong Colab.
+
+**Diễn biến khi tích lũy cây.** Trên Validation và tại cùng ngưỡng 0,1899, từ 1 đến 60 cây F1 tăng từ 0,4296 lên 0,4896, trong khi MAE tăng từ 8,9177 lên 9,1248 điểm. Các chỉ số không đổi theo một chiều ở mọi mốc. So sánh này dùng các cây đầu tiên của cùng một rừng, không phải các mô hình được tối ưu riêng và không chứng minh rằng thêm cây sẽ cải thiện đồng thời hai nhiệm vụ.
 
 **Độ ổn định theo seed.** Qua năm seed (`0`, `1`, `2`, `42`, `100`), RF v2 với ngưỡng chọn trực tiếp trên Validation đạt F1 Test **0,376 ± 0,005** và MAE **8,95 ± 0,05** (trung bình ± độ lệch chuẩn theo [CSV đã lưu](../../evidence/TV2/diagnostics/multiseed_round2_results.csv)). Đây là độ dao động theo seed trên cùng một đợt Test, không phải khoảng tin cậy hay bằng chứng tổng quát hóa sang đợt khác.
 
@@ -286,7 +306,18 @@ python src/generate_charts.py
 
 Các script ghi đè kết quả đã lưu. Nếu chỉ cần đối chiếu báo cáo, dùng CSV hiện có, không cần chạy lại.
 
-- **Mã nguồn và README:** [`multitask_tree.py`](../../src/multitask_tree.py), [`run_tv2.py`](../../src/run_tv2.py), [`optimize_tv2.py`](../../src/optimize_tv2.py), [`optimize_round3.py`](../../src/optimize_round3.py) và [README của Learning Radar](../../README.md#chạy-lại). Chưa xác nhận URL GitHub riêng của Learning Radar.
+- **Mã nguồn và README:** [`multitask_tree.py`](../../src/multitask_tree.py), [`run_tv2.py`](../../src/run_tv2.py), [`optimize_tv2.py`](../../src/optimize_tv2.py), [`optimize_round3.py`](../../src/optimize_round3.py) và [README của Learning Radar](../../README.md#chạy-lại). Kho mã: [Apase-Organization/Machine-Learning-BCCK](https://github.com/Apase-Organization/Machine-Learning-BCCK).
+
+**Tái lập trên Colab:** mở [notebook Learning Radar](https://colab.research.google.com/drive/1p_t_-zB5o8U8bb4XixOPT0WZdUKoykbB) và chọn **Chạy tất cả**. Notebook tải OULAD trực tiếp, không clone GitHub. Trong phiên chạy, mục **Tệp** → `/content/learning_radar_minimal/exports/` chứa bốn CSV:
+
+| Tệp | Nội dung |
+|---|---|
+| `rf_training_config.csv` | Cấu hình v2, đặc trưng, ngưỡng và môi trường của lượt chạy |
+| `rf_validation_by_tree_count.csv` | 60 mốc tích lũy cây trên Validation, chỉ số và chênh lệch so với mốc trước |
+| `test_metrics.csv` | Chỉ số Test của v2 và ba đối chứng, ghi rõ nguồn từng dòng |
+| `test_predictions.csv` | 826 dự báo Test của v2, cùng nhãn thật và ngưỡng; không phải dự báo của các mô hình đối chứng |
+
 ## B. Kết quả thực nghiệm bổ sung
 
-- **Bảng kết quả gốc:** [`metrics_summary.csv`](../../evidence/TV2/metrics/metrics_summary.csv), [`optimization_comparison.csv`](../../evidence/TV2/metrics/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../../evidence/TV2/metrics/optimization_round3_comparison.csv), [`error_analysis.csv`](../../evidence/TV2/diagnostics/error_analysis.csv) và [báo cáo TV1](TV1/Report_ThanhVien1.md).
+- **Bảng kết quả gốc:** [`metrics_summary.csv`](../../evidence/TV2/metrics/metrics_summary.csv), [`optimization_comparison.csv`](../../evidence/TV2/metrics/optimization_comparison.csv), [`optimization_round3_comparison.csv`](../../evidence/TV2/metrics/optimization_round3_comparison.csv), [`error_analysis.csv`](../../evidence/TV2/diagnostics/error_analysis.csv).
+- **Ba tài liệu đã hợp nhất:** [TV1 — dữ liệu và hai RF độc lập](TV1/Report_ThanhVien1.md), [TV2 — thực nghiệm và tối ưu](TV2/Report_ThanhVien2.md), [Chương 3 — thiết kế và minh họa chạy tay](TV2/Chuong_3_Mo_hinh_trien_khai.md).
